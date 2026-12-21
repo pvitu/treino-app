@@ -1,12 +1,20 @@
 # Treino em Casa 🏋️
 
-App Android para o treino em casa de segunda a sexta, com cronômetro por série, descanso guiado, relatório e imagem para o Instagram.
+App para o treino em casa de segunda a sexta, com cronômetro por série, descanso guiado, relatório e imagem para o Instagram. Funciona no **Android** (APK) e no **iPhone** (app web instalado na tela inicial).
 
-## Baixar e instalar
+## Android
 1. Abra a aba **Releases** deste repositório no celular e baixe o `TreinoEmCasa.apk` da versão mais recente.
 2. Abra o arquivo. Se o Android pedir, permita **instalar apps desta fonte**.
 
 Cada push na branch `main` gera um APK novo automaticamente (veja a aba **Actions**).
+
+## iPhone
+O iPhone não instala APK. A versão para iPhone é o mesmo app, publicado como app web em **https://pvitu.github.io/treino-app/**.
+1. Abra o link **no Safari** (em navegadores dentro de outros apps a opção de instalar não aparece).
+2. Toque em **⋯** → **Compartilhar** → **Adicionar à Tela de Início** (em iOS anteriores ao 26, o botão Compartilhar fica direto na barra). Deixe **Abrir como App Web** ligado e toque em **Adicionar**.
+3. Use sempre pelo ícone **Treino** da tela inicial. Depois de aberto uma vez, funciona sem internet.
+
+Diferenças no iPhone: o app web não consegue vibrar, então o fim do tempo é avisado com bipe (se o iPhone não estiver no silencioso) e a tela piscando. A imagem do treino vai para o app Fotos pelo botão **Salvar em Fotos** → **Salvar Imagem**. Os treinos ficam salvos em cada aparelho, sem sincronizar entre Android e iPhone.
 
 ## Como usar
 - Escolha o dia (o dia de hoje vem com contorno amarelo) e toque num exercício.
@@ -32,6 +40,6 @@ Para mudar exercícios, séries ou descansos, edite a constante `PLAN` em `app/s
 ## Tecnologia
 - **Java**: `MainActivity` com um WebView e uma ponte (`Android.*`) para vibrar, copiar, compartilhar e salvar a imagem na galeria.
 - **HTML/CSS/JS**: toda a interface, os cronômetros e o relatório, em `app/src/main/assets/index.html`. Os dados ficam no `localStorage` do aparelho.
-- **GitHub Actions**: `.github/workflows/build-apk.yml` compila o APK e publica em Releases.
+- **GitHub Actions**: `.github/workflows/build-apk.yml` compila o APK e publica em Releases; `.github/workflows/pages.yml` publica a mesma pasta `assets` no GitHub Pages para o iPhone (com `manifest.webmanifest` e `sw.js` para instalar e funcionar offline).
 
 Feito por [Paulo Vitor](https://www.linkedin.com/in/pvitu/).

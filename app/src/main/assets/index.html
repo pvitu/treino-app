@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Treino em Casa</title>
+<meta name="theme-color" content="#0f1418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
   :root{
     --bg:#0f1418; --card:#1a2128; --card2:#222b33; --txt:#eef2f5; --mut:#93a1ad;
@@ -11,9 +19,9 @@
     --line:#2c3640;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;overscroll-behavior:none}
   body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-  button{font:inherit;border:0;border-radius:14px;cursor:pointer}
+  button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
   header{padding:18px 16px 8px}
   header h1{margin:0;font-size:22px}
   header p{margin:4px 0 0;color:var(--mut);font-size:14px}
@@ -68,6 +76,7 @@
   .sets{display:flex;gap:6px;justify-content:center;margin-top:14px}
   .sets i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}
   .sets i.d{background:#fff}
+  .sets i.r{background:rgba(255,255,255,.75);box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 
   /* Relatório */
   #report{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
@@ -85,6 +94,16 @@
   .hist{margin-top:18px}
   .hist button{display:block;width:100%;text-align:left;background:var(--card);color:var(--txt);padding:12px;margin-top:8px}
   .empty{color:var(--mut);font-size:14px;padding:8px 0}
+
+  /* Aviso visual no fim do tempo (no iPhone, app web não vibra) */
+  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+  #flash.on{animation:flash .32s ease-in-out 4}
+  @keyframes flash{50%{opacity:.6}}
+
+  /* Dica de instalação no iPhone */
+  .install{display:none;margin:4px 16px 6px;padding:12px 44px 12px 14px;border-radius:12px;background:#17324d;color:#d6e6f5;font-size:14px;line-height:1.45;position:relative}
+  .install b{color:#fff}
+  .install button{position:absolute;top:6px;right:6px;background:transparent;color:#d6e6f5;font-size:18px;padding:6px 10px}
 </style>
 </head>
 <body>
@@ -94,6 +113,7 @@
     <h1>Treino em Casa</h1>
     <p>Toque num exercício para começar. Vermelho = execução, verde = descanso.</p>
   </header>
+  <div class="install" id="install">📲 <b>Para instalar:</b> no Safari, toque em <b>⋯</b> → <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>, com <b>Abrir como App Web</b> ligado. Depois, abra pelo ícone.<button id="installX" aria-label="Fechar">✕</button></div>
   <div class="tabs" id="tabs"></div>
   <div class="dayhead"><h2 id="dayTitle"></h2><p id="dayDesc"></p></div>
   <div class="sesinfo" id="sesinfo"></div>
@@ -134,6 +154,8 @@
     <button class="primary" id="rShare">Compartilhar</button>
   </div>
 </div>
+
+<div id="flash"></div>
 
 <script>
 /* ===================== PLANO DE TREINO ===================== */
@@ -210,8 +232,46 @@ const pad = n => String(n).padStart(2,'0');
 function mmss(ms){ ms = Math.max(0, Math.round(ms/1000)); const h = Math.floor(ms/3600), m = Math.floor(ms%3600/60), s = ms%60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`; }
 function hhmmss(t){ const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function vibrate(ms){ try{ if (window.Android && Android.vibrate) Android.vibrate(ms); else if (navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
-function beep(){ try{ const a = new (window.AudioContext||window.webkitAudioContext)(); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.value = .2; o.start(); o.stop(a.currentTime + .25); }catch(e){} }
+
+// Som: o iPhone só libera áudio depois de um toque, então o contexto é criado e destravado no primeiro toque.
+let actx = null;
+function audioCtx(){
+  if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = new AC(); }
+  if (actx.state !== 'running') actx.resume().catch(() => {});
+  return actx;
+}
+function unlockAudio(){
+  try{ const a = audioCtx(); if (!a) return; const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); }catch(e){}
+}
+document.addEventListener('touchend', unlockAudio, {passive:true});
+document.addEventListener('click', unlockAudio);
+function beep(){
+  try{
+    const a = audioCtx(); if (!a) return;
+    [0, .3, .6].forEach(t => {
+      const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t;
+      o.frequency.value = 880; o.connect(g); g.connect(a.destination);
+      g.gain.setValueAtTime(.3, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .22);
+      o.start(t0); o.stop(t0 + .24);
+    });
+  }catch(e){}
+}
+function flash(){ const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+function alertUser(){ vibrate(600); beep(); flash(); }
+
+// Tela acesa: no Android quem cuida é a Activity; no navegador/iPhone, a Wake Lock API.
+let wakeLock = null, wakePending = false;
+async function keepAwake(){
+  if (!('wakeLock' in navigator) || wakeLock || wakePending || document.visibilityState !== 'visible') return;
+  wakePending = true;
+  try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+  catch(e) { wakeLock = null; }
+  wakePending = false;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+document.addEventListener('click', keepAwake);
 
 /* ===================== LISTA ===================== */
 function renderTabs(){
@@ -231,7 +291,7 @@ function renderHome(){
   $('dayTitle').textContent = d.title; $('dayDesc').textContent = d.desc;
   const s = (ses && ses.day === viewDay) ? ses : null;
   $('list').innerHTML = d.ex.map((e,i) => {
-    const r = s ? s.ex[i] : null, done = r ? r.sets.length : 0;
+    const r = s ? s.ex[i] : null, done = r ? r.sets.filter(x => x.end).length : 0;
     const fin = r && (r.closed || done >= e.s);
     return `<button class="ex ${e.cardio?'cardio':''} ${fin?'done':''}" data-i="${i}">
       <span class="ic">${e.ic}</span>
@@ -261,7 +321,8 @@ function lastSetEnd(){ // fim da última série de qualquer exercício
 function renderFocus(){
   const e = dayObj(ses.day).ex[cur], r = ses.ex[cur];
   const running = ses.phase === 'run' && ses.runEx === cur;
-  const done = r.sets.length, finished = r.closed || done >= e.s;
+  // só contam as séries já encerradas; a série em andamento não conta como feita
+  const done = r.sets.filter(x => x.end).length, finished = !running && (r.closed || done >= e.s);
   const lastHere = r.sets[r.sets.length-1];
   const resting = !running && !finished && lastHere && lastHere.end && !ses.phase;
   const f = $('focus');
@@ -269,7 +330,7 @@ function renderFocus(){
   $('fName').textContent = e.n;
   $('fTarget').textContent = `Meta: ${e.t}` + (e.rest ? ` · descanso ${e.rest}s` : '');
   $('fTip').textContent = e.tip || '';
-  $('fDots').innerHTML = Array.from({length:e.s}, (_,k) => `<i class="${k<done?'d':''}"></i>`).join('');
+  $('fDots').innerHTML = Array.from({length:e.s}, (_,k) => `<i class="${k<done?'d':(running&&k===done?'r':'')}"></i>`).join('');
   $('fInputs').style.display = 'none';
   const btn = $('fBtns');
   if (finished) {
@@ -298,7 +359,7 @@ function renderFocus(){
 }
 function nextIndex(i){
   const exs = dayObj(ses.day).ex;
-  for (let k = 1; k <= exs.length; k++) { const j = (i + k) % exs.length, r = ses.ex[j]; if (!r.closed && r.sets.length < exs[j].s) return j; }
+  for (let k = 1; k <= exs.length; k++) { const j = (i + k) % exs.length, r = ses.ex[j]; if (!r.closed && r.sets.filter(x => x.end).length < exs[j].s) return j; }
   return null;
 }
 function startSet(){
@@ -329,7 +390,7 @@ function updateClock(){
       const left = e.time*1000 - el;
       $('fBig').textContent = left > 0 ? mmss(left) : '+' + mmss(-left);
       $('fSub').textContent = left > 0 ? `Tempo da série · iniciou ${hhmmss(s.start)}` : 'Tempo cumprido! Encerre a série.';
-      if (left <= 0 && !ses.alerted) { ses.alerted = true; save(LS_SES, ses); vibrate(600); beep(); }
+      if (left <= 0 && !ses.alerted) { ses.alerted = true; save(LS_SES, ses); alertUser(); }
     } else {
       $('fBig').textContent = mmss(el);
       $('fSub').textContent = `Iniciou às ${hhmmss(s.start)}`;
@@ -339,7 +400,7 @@ function updateClock(){
     if (left > 0) { f.className = 'rest'; $('fBig').textContent = mmss(left); $('fSub').textContent = `Descansando · ${mmss(el)} desde o fim da série`; }
     else {
       f.className = 'over'; $('fBig').textContent = '+' + mmss(-left); $('fSub').textContent = 'Descanso cumprido! Bora para a próxima.';
-      if (!s.restAlert) { s.restAlert = true; save(LS_SES, ses); vibrate(600); beep(); }
+      if (!s.restAlert) { s.restAlert = true; save(LS_SES, ses); alertUser(); }
     }
   } else if (r.closed || r.sets.length >= e.s) {
     const tot = r.sets.reduce((a,x) => a + ((x.end||now) - x.start), 0);
@@ -462,23 +523,33 @@ function drawShareImage(R, fmt){
   return cv.toDataURL('image/png');
 }
 function igName(R){ const d = new Date(R.date); return `treino_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${igFormat}.png`; }
+let igFile = null;
+function dataUrlToFile(url, name){
+  const bin = atob(url.split(',')[1]), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new File([arr], name, {type:'image/png'});
+}
 function renderIg(){
   if (!shownReport) return;
-  $('igImg').src = drawShareImage(shownReport, igFormat);
+  const data = drawShareImage(shownReport, igFormat);
+  $('igImg').src = data;
+  // O arquivo fica pronto antes do toque: o iPhone só abre o compartilhar se ele for chamado na hora do toque.
+  try { igFile = dataUrlToFile(data, igName(shownReport)); } catch(e) { igFile = null; }
   document.querySelectorAll('.fmt').forEach(b => b.classList.toggle('on', b.dataset.f === igFormat));
 }
+function canShareImg(){ try { return !!(igFile && navigator.canShare && navigator.canShare({files:[igFile]})); } catch(e) { return false; } }
+function shareImg(){ navigator.share({files:[igFile]}).catch(() => {}); }
 function igSave(){
   const data = $('igImg').src, name = igName(shownReport);
   if (window.Android && Android.saveImage) { Android.saveImage(data.split(',')[1], name); return; }
+  if (IOS && canShareImg()) { shareImg(); return; }   // no iPhone, "Salvar Imagem" manda para o app Fotos
   const a = document.createElement('a'); a.href = data; a.download = name; a.click();
 }
 function igShare(){
   const data = $('igImg').src, name = igName(shownReport);
   if (window.Android && Android.shareImage) { Android.shareImage(data.split(',')[1], name); return; }
-  fetch(data).then(r => r.blob()).then(b => {
-    const file = new File([b], name, {type:'image/png'});
-    if (navigator.canShare && navigator.canShare({files:[file]})) navigator.share({files:[file]}); else igSave();
-  });
+  if (canShareImg()) { shareImg(); return; }
+  igSave();
 }
 function igBlock(){
   return `<div class="rex" style="margin-top:14px"><h3>Imagem para o Instagram</h3>
@@ -487,8 +558,9 @@ function igBlock(){
       <button class="tab fmt" data-f="feed" style="flex:1">Feed</button></div>
     <img id="igImg" alt="Imagem do treino" style="width:100%;border-radius:12px;display:block">
     <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="ghost" id="igSave" style="flex:1;padding:14px;font-weight:700">Salvar na galeria</button>
-      <button class="primary" id="igShare" style="flex:1;padding:14px;font-weight:700">Postar / enviar</button></div></div>`;
+      <button class="ghost" id="igSave" style="flex:1;padding:14px;font-weight:700">${IOS ? 'Salvar em Fotos' : 'Salvar na galeria'}</button>
+      <button class="primary" id="igShare" style="flex:1;padding:14px;font-weight:700">Postar / enviar</button></div>` +
+    (IOS ? `<div class="note">No iPhone, escolha <b>Salvar Imagem</b> na tela que abrir.</div>` : '') + `</div>`;
 }
 
 let shownReport = null;
@@ -550,6 +622,17 @@ window.onAndroidBack = function(){
 /* ===================== INÍCIO ===================== */
 renderHome(); startTick();
 if (ses && ses.activeEx != null) openFocus(ses.activeEx);   // reabre o exercício se o app foi fechado no meio
+
+/* ===================== VERSÃO WEB / IPHONE ===================== */
+// No Android o app abre de file:// (dentro do APK); na versão web, de https:// (GitHub Pages).
+if (location.protocol.startsWith('http')) {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // funciona sem internet
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});  // protege o histórico
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (IOS && !standalone && !load('treino.installHint', false)) $('install').style.display = 'block';
+}
+$('installX').onclick = () => { $('install').style.display = 'none'; save('treino.installHint', true); };
+keepAwake();
 </script>
 </body>
 </html>
