@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Treino em Casa</title>
+<style>
+  :root{
+    --bg:#0f1418; --card:#1a2128; --card2:#222b33; --txt:#eef2f5; --mut:#93a1ad;
+    --acc:#3d8bfd; --red:#c62828; --red2:#8e1414; --green:#2e7d32; --green2:#1b5e20; --amber:#f9a825;
+    --line:#2c3640;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif}
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  button{font:inherit;border:0;border-radius:14px;cursor:pointer}
+  header{padding:18px 16px 8px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+  .tabs{display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+  .tab{flex:1;min-width:58px;padding:10px 0;background:var(--card);color:var(--mut);font-weight:600}
+  .tab.on{background:var(--acc);color:#fff}
+  .tab.today{outline:2px solid var(--amber);outline-offset:-2px}
+  .dayhead{padding:6px 16px 0}
+  .dayhead h2{margin:6px 0 2px;font-size:18px}
+  .dayhead p{margin:0;color:var(--mut);font-size:14px}
+  .list{padding:10px 16px 140px;display:flex;flex-direction:column;gap:10px}
+  .ex{background:var(--card);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;text-align:left;color:var(--txt);width:100%}
+  .ex .ic{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:22px;flex:none}
+  .ex .info{flex:1;min-width:0}
+  .ex .nm{font-weight:700;font-size:16px}
+  .ex .meta{color:var(--mut);font-size:13px;margin-top:2px}
+  .ex .st{font-size:13px;font-weight:700;color:var(--mut);flex:none}
+  .ex.done{opacity:.65}
+  .ex.done .st{color:#66bb6a}
+  .ex.cardio .ic{background:#3b2a12}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:10px}
+  .bar button{flex:1;padding:16px;font-weight:700;font-size:16px}
+  .primary{background:var(--acc);color:#fff}
+  .ghost{background:var(--card2);color:var(--txt)}
+  .sesinfo{margin:0 16px;padding:10px 14px;border-radius:12px;background:var(--card2);font-size:14px;color:var(--mut);display:none}
+  .sesinfo b{color:var(--txt)}
+
+  /* Tela de foco */
+  #focus{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:var(--bg);transition:background .25s}
+  #focus.run{background:linear-gradient(180deg,var(--red),var(--red2))}
+  #focus.rest{background:linear-gradient(180deg,var(--green),var(--green2))}
+  #focus.over{background:linear-gradient(180deg,#43a047,#1b5e20)}
+  .ftop{display:flex;justify-content:space-between;align-items:center}
+  .ftop button{background:rgba(255,255,255,.14);color:#fff;padding:10px 14px;font-size:14px}
+  .fstate{margin-top:18px;font-size:15px;font-weight:800;letter-spacing:.12em;opacity:.9}
+  .fname{font-size:30px;font-weight:800;line-height:1.15;margin:6px 0 4px}
+  .fset{font-size:18px;opacity:.9}
+  .ftarget{margin-top:6px;font-size:15px;opacity:.85}
+  .fclock{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .big{font-size:88px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .sub{margin-top:10px;font-size:17px;opacity:.9;font-variant-numeric:tabular-nums}
+  .tip{font-size:14px;opacity:.8;margin-top:14px;max-width:420px}
+  .inputs{display:none;gap:10px;margin-bottom:12px}
+  .inputs label{flex:1;font-size:13px;opacity:.9}
+  .inputs input{width:100%;margin-top:4px;padding:12px;border-radius:12px;border:0;font-size:18px;background:rgba(255,255,255,.92);color:#111}
+  .fbtns{display:flex;flex-direction:column;gap:10px}
+  .fbtns button{padding:20px;font-size:20px;font-weight:800}
+  .bstart{background:#fff;color:#b71c1c}
+  .bend{background:#fff;color:#b71c1c}
+  .bnext{background:#fff;color:#1b5e20}
+  .bsec{background:rgba(255,255,255,.16);color:#fff;font-size:16px!important;padding:14px!important}
+  .sets{display:flex;gap:6px;justify-content:center;margin-top:14px}
+  .sets i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}
+  .sets i.d{background:#fff}
+
+  /* Relatório */
+  #report{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+  #report h2{margin:4px 0}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+  .kpi{background:var(--card);border-radius:14px;padding:12px}
+  .kpi .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .kpi .l{font-size:12px;color:var(--mut);margin-top:2px}
+  .rex{background:var(--card);border-radius:14px;padding:12px;margin-top:10px}
+  .rex h3{margin:0 0 6px;font-size:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:5px 3px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600}
+  .note{color:var(--mut);font-size:12px;margin-top:10px}
+  .hist{margin-top:18px}
+  .hist button{display:block;width:100%;text-align:left;background:var(--card);color:var(--txt);padding:12px;margin-top:8px}
+  .empty{color:var(--mut);font-size:14px;padding:8px 0}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <header>
+    <h1>Treino em Casa</h1>
+    <p>Toque num exercício para começar. Vermelho = execução, verde = descanso.</p>
+  </header>
+  <div class="tabs" id="tabs"></div>
+  <div class="dayhead"><h2 id="dayTitle"></h2><p id="dayDesc"></p></div>
+  <div class="sesinfo" id="sesinfo"></div>
+  <div class="list" id="list"></div>
+  <div class="bar">
+    <button class="ghost" id="btnHist">Histórico</button>
+    <button class="primary" id="btnFinish">Finalizar treino</button>
+  </div>
+</div>
+
+<div id="focus">
+  <div class="ftop">
+    <button id="fBack">‹ Lista</button>
+    <button id="fSkipEx">Encerrar exercício</button>
+  </div>
+  <div class="fstate" id="fState">PRONTO</div>
+  <div class="fname" id="fName"></div>
+  <div class="fset" id="fSet"></div>
+  <div class="ftarget" id="fTarget"></div>
+  <div class="fclock">
+    <div class="big" id="fBig">00:00</div>
+    <div class="sub" id="fSub"></div>
+    <div class="sets" id="fDots"></div>
+    <div class="tip" id="fTip"></div>
+  </div>
+  <div class="inputs" id="fInputs">
+    <label>Repetições<input id="inReps" inputmode="numeric" placeholder="ex.: 10"></label>
+    <label>Carga (kg)<input id="inLoad" inputmode="decimal" placeholder="opcional"></label>
+  </div>
+  <div class="fbtns" id="fBtns"></div>
+</div>
+
+<div id="report">
+  <div class="ftop"><button class="ghost" id="rClose" style="padding:10px 14px">‹ Voltar</button></div>
+  <div id="rBody"></div>
+  <div class="bar">
+    <button class="ghost" id="rCopy">Copiar</button>
+    <button class="primary" id="rShare">Compartilhar</button>
+  </div>
+</div>
+
+<script>
+/* ===================== PLANO DE TREINO ===================== */
+// rest = descanso em segundos; time = duração alvo da série em segundos (exercícios por tempo)
+const PLAN = [
+  { key:'seg', short:'Seg', title:'Segunda — Empurrar', desc:'Peito, ombro, tríceps + corda', ex:[
+    {n:'Flexão de chão', s:4, t:'máximo com boa forma', rest:75, ic:'💪', tip:'Corpo reto, desça até o peito quase tocar o chão.'},
+    {n:'Desenvolvimento com barra', s:4, t:'8–10 reps', rest:90, ic:'🏋️', tip:'Contraia abdômen e glúteo para não arquear a lombar.'},
+    {n:'Elevação lateral com halteres', s:3, t:'12–15 reps', rest:50, ic:'💪', tip:'Suba até a altura dos ombros, sem balançar.'},
+    {n:'Tríceps francês com halter', s:3, t:'10–12 reps', rest:60, ic:'💪', tip:'Cotovelos apontando para cima e parados.'},
+    {n:'Prancha', s:3, t:'40 s', time:40, rest:45, ic:'⏱️', tip:'Quadril alinhado, abdômen contraído.'},
+    {n:'Pular corda', s:5, t:'1 min', time:60, rest:30, ic:'🔥', cardio:true, tip:'Saltos baixos, na ponta dos pés, punhos girando a corda.'}
+  ]},
+  { key:'ter', short:'Ter', title:'Terça — Pernas', desc:'Pernas, abdômen + corda', ex:[
+    {n:'Levantamento terra', s:4, t:'8 reps', rest:90, ic:'🏋️', tip:'Costas neutras, barra rente às pernas.'},
+    {n:'Búlgaro', s:3, t:'10 reps cada perna', rest:75, ic:'🦵', tip:'Joelho da frente na linha do pé, desça controlado.'},
+    {n:'Agachamento goblet', s:3, t:'12 reps', rest:60, ic:'🦵', tip:'Halter colado ao peito, desça até a coxa ficar paralela.'},
+    {n:'Panturrilha em pé com halteres', s:3, t:'15 reps', rest:45, ic:'🦵', tip:'Suba o máximo e segure 1 s no topo.'},
+    {n:'Abdominal infra', s:3, t:'15 reps', rest:45, ic:'⏱️', tip:'Lombar colada no chão, desça as pernas devagar.'},
+    {n:'Pular corda', s:5, t:'1 min', time:60, rest:30, ic:'🔥', cardio:true, tip:'Mantenha o ritmo constante e a respiração solta.'}
+  ]},
+  { key:'qua', short:'Qua', title:'Quarta — Puxar', desc:'Costas, bíceps + corda', ex:[
+    {n:'Barra fixa', s:4, t:'máximo', rest:90, ic:'🧗', tip:'Abaixo de 5 reps, complete com negativas (desça em 3–5 s).'},
+    {n:'Remada unilateral', s:4, t:'10–12 reps cada lado', rest:60, ic:'🏋️', tip:'Puxe o cotovelo para trás, perto do corpo.'},
+    {n:'Rosca direta', s:3, t:'10–12 reps', rest:60, ic:'💪', tip:'Cotovelos colados ao corpo, sem balançar o tronco.'},
+    {n:'Rosca martelo', s:3, t:'12 reps', rest:60, ic:'💪', tip:'Pegada neutra, desça em 2–3 s.'},
+    {n:'Prancha lateral', s:3, t:'30 s cada lado', time:60, rest:45, ic:'⏱️', tip:'Troque de lado na metade do tempo.'},
+    {n:'Pular corda', s:5, t:'1 min', time:60, rest:30, ic:'🔥', cardio:true, tip:'Se errar o salto, retome sem parar o cronômetro.'}
+  ]},
+  { key:'qui', short:'Qui', title:'Quinta — Cardio com corda', desc:'Dia de queimar: corda intervalada e core', ex:[
+    {n:'Corda leve (aquecimento)', s:1, t:'3 min em ritmo leve', time:180, rest:60, ic:'🔥', cardio:true, tip:'Ritmo confortável, só para aquecer.'},
+    {n:'Corda intervalada', s:10, t:'40 s rápido', time:40, rest:20, ic:'🔥', cardio:true, tip:'O mais rápido que conseguir com boa técnica.'},
+    {n:'Burpee + mountain climber', s:4, t:'40 s', time:40, rest:20, ic:'⚡', cardio:true, tip:'Alterne: uma rodada de cada.'},
+    {n:'Abdominal infra', s:3, t:'15 reps', rest:45, ic:'⏱️', tip:'Lombar colada no chão.'},
+    {n:'Corda leve (desaquecimento)', s:1, t:'3 min', time:180, rest:0, ic:'🔥', cardio:true, tip:'Vá diminuindo o ritmo até o fim.'}
+  ]},
+  { key:'sex', short:'Sex', title:'Sexta — Full body', desc:'Corpo inteiro + finalizador de corda', ex:[
+    {n:'Stiff com halteres', s:3, t:'10 reps', rest:75, ic:'🏋️', tip:'Joelhos levemente flexionados, quadril para trás.'},
+    {n:'Flexão de chão', s:3, t:'máximo', rest:60, ic:'💪', tip:'Corpo reto do calcanhar à cabeça.'},
+    {n:'Barra fixa', s:3, t:'máximo', rest:90, ic:'🧗', tip:'Desça até estender os braços.'},
+    {n:'Desenvolvimento com halteres', s:3, t:'10 reps', rest:60, ic:'🏋️', tip:'Não arqueie a lombar.'},
+    {n:'Remada unilateral', s:3, t:'12 reps cada lado', rest:60, ic:'🏋️', tip:'Costas retas, apoio firme no banco.'},
+    {n:'Pular corda (finalizador)', s:6, t:'45 s', time:45, rest:30, ic:'🔥', cardio:true, tip:'Último esforço do dia: acelere.'}
+  ]}
+];
+const BODY_KG = 72;          // usado só na estimativa de calorias da corda
+const ROPE_MET = 11;         // MET aproximado de pular corda em ritmo moderado
+
+/* ===================== ESTADO ===================== */
+const LS_SES = 'treino.sessao.v1', LS_HIST = 'treino.historico.v1';
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+let ses = load(LS_SES, null);   // sessão em andamento
+let viewDay = ses ? ses.day : todayKey();
+let cur = null;                 // índice do exercício na tela de foco
+let tick = null;
+
+function todayKey(){ const d = new Date().getDay(); return ['seg','seg','ter','qua','qui','sex','seg'][d]; }
+function dayObj(k){ return PLAN.find(p => p.key === k); }
+function newSession(day){
+  return { id: Date.now(), day, started: null, ended: null,
+    ex: dayObj(day).ex.map(e => ({ name:e.n, cardio:!!e.cardio, target:e.t, planned:e.s, sets:[], closed:false })),
+    lastEnd: null, phase: null, activeEx: null };
+}
+function ensureSession(){
+  if (!ses || ses.day !== viewDay) { ses = newSession(viewDay); save(LS_SES, ses); }
+  return ses;
+}
+
+/* ===================== UTIL ===================== */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+function mmss(ms){ ms = Math.max(0, Math.round(ms/1000)); const h = Math.floor(ms/3600), m = Math.floor(ms%3600/60), s = ms%60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`; }
+function hhmmss(t){ const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function vibrate(ms){ try{ if (window.Android && Android.vibrate) Android.vibrate(ms); else if (navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+function beep(){ try{ const a = new (window.AudioContext||window.webkitAudioContext)(); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.value = .2; o.start(); o.stop(a.currentTime + .25); }catch(e){} }
+
+/* ===================== LISTA ===================== */
+function renderTabs(){
+  const t = todayKey();
+  $('tabs').innerHTML = PLAN.map(p => `<button class="tab ${p.key===viewDay?'on':''} ${p.key===t?'today':''}" data-k="${p.key}">${p.short}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => {
+    if (ses && ses.started && !ses.ended && b.dataset.k !== ses.day) {
+      if (!confirm('Há um treino em andamento. Trocar de dia descarta esse treino. Continuar?')) return;
+      ses = null; save(LS_SES, null);
+    }
+    viewDay = b.dataset.k; renderHome();
+  });
+}
+function renderHome(){
+  renderTabs();
+  const d = dayObj(viewDay);
+  $('dayTitle').textContent = d.title; $('dayDesc').textContent = d.desc;
+  const s = (ses && ses.day === viewDay) ? ses : null;
+  $('list').innerHTML = d.ex.map((e,i) => {
+    const r = s ? s.ex[i] : null, done = r ? r.sets.length : 0;
+    const fin = r && (r.closed || done >= e.s);
+    return `<button class="ex ${e.cardio?'cardio':''} ${fin?'done':''}" data-i="${i}">
+      <span class="ic">${e.ic}</span>
+      <span class="info"><div class="nm">${esc(e.n)}</div><div class="meta">${e.s} x ${esc(e.t)} · descanso ${e.rest}s</div></span>
+      <span class="st">${fin ? '✓' : done + '/' + e.s}</span></button>`;
+  }).join('');
+  $('list').querySelectorAll('.ex').forEach(b => b.onclick = () => openFocus(+b.dataset.i));
+  const si = $('sesinfo');
+  if (s && s.started) { si.style.display = 'block'; si.innerHTML = `Treino iniciado às <b>${hhmmss(s.started)}</b> · <b id="sesClock">${mmss(Date.now()-s.started)}</b>`; }
+  else si.style.display = 'none';
+}
+
+/* ===================== FOCO ===================== */
+function openFocus(i){
+  ensureSession(); cur = i; ses.activeEx = i; save(LS_SES, ses);
+  $('home').style.display = 'none'; $('focus').style.display = 'flex';
+  renderFocus(); startTick();
+}
+function closeFocus(){
+  $('focus').style.display = 'none'; $('home').style.display = 'block';
+  if (ses && ses.phase !== 'run') { ses.activeEx = null; save(LS_SES, ses); }
+  cur = null; renderHome(); startTick();
+}
+function lastSetEnd(){ // fim da última série de qualquer exercício
+  let m = null; ses.ex.forEach(r => r.sets.forEach(s => { if (s.end && (!m || s.end > m)) m = s.end; })); return m;
+}
+function renderFocus(){
+  const e = dayObj(ses.day).ex[cur], r = ses.ex[cur];
+  const running = ses.phase === 'run' && ses.runEx === cur;
+  const done = r.sets.length, finished = r.closed || done >= e.s;
+  const lastHere = r.sets[r.sets.length-1];
+  const resting = !running && !finished && lastHere && lastHere.end && !ses.phase;
+  const f = $('focus');
+  f.className = running ? 'run' : (resting ? 'rest' : '');
+  $('fName').textContent = e.n;
+  $('fTarget').textContent = `Meta: ${e.t}` + (e.rest ? ` · descanso ${e.rest}s` : '');
+  $('fTip').textContent = e.tip || '';
+  $('fDots').innerHTML = Array.from({length:e.s}, (_,k) => `<i class="${k<done?'d':''}"></i>`).join('');
+  $('fInputs').style.display = 'none';
+  const btn = $('fBtns');
+  if (finished) {
+    $('fState').textContent = 'EXERCÍCIO CONCLUÍDO';
+    $('fSet').textContent = `${done} série(s) feitas`;
+    const nxt = nextIndex(cur);
+    btn.innerHTML = (nxt != null ? `<button class="primary" id="bNextEx">Próximo: ${esc(dayObj(ses.day).ex[nxt].n)}</button>` : '') +
+      `<button class="bsec" id="bList">Voltar à lista</button>`;
+    if (nxt != null) $('bNextEx').onclick = () => { cur = nxt; ses.activeEx = nxt; save(LS_SES, ses); renderFocus(); };
+    $('bList').onclick = closeFocus;
+  } else if (running) {
+    $('fState').textContent = 'EM EXECUÇÃO';
+    $('fSet').textContent = `Série ${done+1} de ${e.s}`;
+    $('fInputs').style.display = e.time ? 'none' : 'flex';
+    btn.innerHTML = `<button class="bend" id="bEnd">ENCERRAR SÉRIE</button>`;
+    $('bEnd').onclick = endSet;
+  } else {
+    $('fState').textContent = resting ? 'DESCANSO' : 'PRONTO';
+    $('fSet').textContent = `Série ${done+1} de ${e.s}`;
+    btn.innerHTML = `<button class="${resting?'bnext':'bstart'}" id="bStart">${done ? 'INICIAR PRÓXIMA SÉRIE' : 'INICIAR SÉRIE'}</button>`;
+    $('bStart').onclick = startSet;
+  }
+  $('fSkipEx').style.visibility = finished ? 'hidden' : 'visible';
+  $('fBack').style.visibility = running ? 'hidden' : 'visible';
+  updateClock();
+}
+function nextIndex(i){
+  const exs = dayObj(ses.day).ex;
+  for (let k = 1; k <= exs.length; k++) { const j = (i + k) % exs.length, r = ses.ex[j]; if (!r.closed && r.sets.length < exs[j].s) return j; }
+  return null;
+}
+function startSet(){
+  if (ses.phase === 'run') return;
+  const now = Date.now();
+  if (!ses.started) ses.started = now;
+  const r = ses.ex[cur], prev = lastSetEnd();
+  r.sets.push({ start: now, end: null, rest: prev ? now - prev : null, reps: '', load: '' });
+  ses.phase = 'run'; ses.runEx = cur; ses.alerted = false;
+  save(LS_SES, ses); vibrate(80); renderFocus();
+  const last = r.sets.length > 1 ? r.sets[r.sets.length-2] : null;
+  $('inReps').value = last ? last.reps : ''; $('inLoad').value = last ? last.load : '';
+}
+function endSet(){
+  const r = ses.ex[cur], s = r.sets[r.sets.length-1], e = dayObj(ses.day).ex[cur];
+  s.end = Date.now();
+  if (!e.time) { s.reps = $('inReps').value.trim(); s.load = $('inLoad').value.trim(); }
+  ses.phase = null; ses.runEx = null; ses.alerted = false;
+  save(LS_SES, ses); vibrate(80); renderFocus();
+}
+function updateClock(){
+  if (!ses || cur == null) return;
+  const e = dayObj(ses.day).ex[cur], r = ses.ex[cur], now = Date.now();
+  const s = r.sets[r.sets.length-1], f = $('focus');
+  if (ses.phase === 'run' && ses.runEx === cur) {
+    const el = now - s.start;
+    if (e.time) {
+      const left = e.time*1000 - el;
+      $('fBig').textContent = left > 0 ? mmss(left) : '+' + mmss(-left);
+      $('fSub').textContent = left > 0 ? `Tempo da série · iniciou ${hhmmss(s.start)}` : 'Tempo cumprido! Encerre a série.';
+      if (left <= 0 && !ses.alerted) { ses.alerted = true; save(LS_SES, ses); vibrate(600); beep(); }
+    } else {
+      $('fBig').textContent = mmss(el);
+      $('fSub').textContent = `Iniciou às ${hhmmss(s.start)}`;
+    }
+  } else if (f.classList.contains('rest') || f.classList.contains('over')) {
+    const el = now - s.end, left = e.rest*1000 - el;
+    if (left > 0) { f.className = 'rest'; $('fBig').textContent = mmss(left); $('fSub').textContent = `Descansando · ${mmss(el)} desde o fim da série`; }
+    else {
+      f.className = 'over'; $('fBig').textContent = '+' + mmss(-left); $('fSub').textContent = 'Descanso cumprido! Bora para a próxima.';
+      if (!s.restAlert) { s.restAlert = true; save(LS_SES, ses); vibrate(600); beep(); }
+    }
+  } else if (r.closed || r.sets.length >= e.s) {
+    const tot = r.sets.reduce((a,x) => a + ((x.end||now) - x.start), 0);
+    $('fBig').textContent = mmss(tot); $('fSub').textContent = 'Tempo total em execução neste exercício';
+  } else {
+    $('fBig').textContent = e.time ? mmss(e.time*1000) : '00:00';
+    $('fSub').textContent = e.time ? 'Tempo de cada série' : 'Toque em iniciar quando começar';
+  }
+}
+function startTick(){
+  clearInterval(tick);
+  tick = setInterval(() => {
+    if (cur != null) updateClock();
+    const sc = $('sesClock'); if (sc && ses && ses.started) sc.textContent = mmss(Date.now()-ses.started);
+  }, 250);
+}
+
+/* ===================== RELATÓRIO ===================== */
+function buildReport(s){
+  const d = dayObj(s.day); let active = 0, rest = 0, rope = 0, nsets = 0, first = null, last = null;
+  s.ex.forEach(r => r.sets.forEach(x => {
+    if (!x.end) return;
+    nsets++; const dur = x.end - x.start; active += dur; if (r.cardio) rope += dur;
+    if (x.rest) rest += x.rest;
+    if (!first || x.start < first) first = x.start; if (!last || x.end > last) last = x.end;
+  }));
+  const total = first ? last - first : 0;
+  const kcal = Math.round(ROPE_MET * BODY_KG * (rope/3600000));
+  return { id:s.id, day:s.day, title:d.title, date:first || s.id, first, last, total, active, rest, rope, kcal, nsets, ex:s.ex };
+}
+function reportHTML(R){
+  const dt = new Date(R.date);
+  let h = `<h2>${esc(R.title)}</h2><div style="color:var(--mut);font-size:14px">${dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})}` +
+    (R.first ? ` · ${hhmmss(R.first)} às ${hhmmss(R.last)}` : '') + `</div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${mmss(R.total)}</div><div class="l">Duração total</div></div>
+      <div class="kpi"><div class="v">${mmss(R.active)}</div><div class="l">Tempo em execução</div></div>
+      <div class="kpi"><div class="v">${mmss(R.rest)}</div><div class="l">Tempo de descanso</div></div>
+      <div class="kpi"><div class="v">${R.nsets}</div><div class="l">Séries feitas</div></div>
+      <div class="kpi"><div class="v">${mmss(R.rope)}</div><div class="l">Cardio (corda e afins)</div></div>
+      <div class="kpi"><div class="v">~${R.kcal}</div><div class="l">kcal no cardio (estimativa)</div></div>
+    </div>`;
+  R.ex.forEach(r => {
+    const sets = r.sets.filter(x => x.end);
+    h += `<div class="rex"><h3>${esc(r.name)} <span style="color:var(--mut);font-weight:500;font-size:13px">· ${sets.length}/${r.planned} séries</span></h3>`;
+    if (!sets.length) { h += `<div class="empty">Não realizado</div></div>`; return; }
+    h += `<table><tr><th>#</th><th>Início</th><th>Fim</th><th>Duração</th><th>Reps/kg</th><th>Desc.</th></tr>` +
+      sets.map((x,k) => `<tr><td>${k+1}</td><td>${hhmmss(x.start)}</td><td>${hhmmss(x.end)}</td><td>${mmss(x.end-x.start)}</td><td>${esc(x.reps||'–')}${x.load?' / '+esc(x.load)+'kg':''}</td><td>${x.rest!=null?mmss(x.rest):'–'}</td></tr>`).join('') +
+      `</table></div>`;
+  });
+  h += `<p class="note">Descanso = tempo entre o fim de uma série e o início da seguinte. Calorias da corda estimadas para ${BODY_KG} kg (MET ${ROPE_MET}); é só uma referência.</p>`;
+  return h;
+}
+function reportText(R){
+  const dt = new Date(R.date);
+  let t = `🏋️ ${R.title}\n${dt.toLocaleDateString('pt-BR')}` + (R.first ? ` · ${hhmmss(R.first)}–${hhmmss(R.last)}` : '') +
+    `\n\nDuração total: ${mmss(R.total)}\nEm execução: ${mmss(R.active)}\nDescanso: ${mmss(R.rest)}\nSéries: ${R.nsets}\nCardio: ${mmss(R.rope)} (~${R.kcal} kcal)\n`;
+  R.ex.forEach(r => {
+    const sets = r.sets.filter(x => x.end);
+    t += `\n• ${r.name} (${sets.length}/${r.planned})`;
+    sets.forEach((x,k) => { t += `\n   ${k+1}) ${hhmmss(x.start)}–${hhmmss(x.end)} · ${mmss(x.end-x.start)}` + (x.reps ? ` · ${x.reps} reps` : '') + (x.load ? ` · ${x.load} kg` : ''); });
+  });
+  return t;
+}
+/* ===================== IMAGEM PARA O INSTAGRAM ===================== */
+let igFormat = 'story';
+function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function fitText(c, t, maxW){ if (c.measureText(t).width <= maxW) return t; while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0,-1); return t + '…'; }
+function drawShareImage(R, fmt){
+  const W = 1080, H = fmt === 'feed' ? 1350 : 1920, story = fmt !== 'feed';
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const F = 'system-ui,-apple-system,Roboto,"Segoe UI",sans-serif';
+  // fundo
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0d1b2a'); g.addColorStop(.55, '#13283b'); g.addColorStop(1, '#3a0f14');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(198,40,40,.18)'; c.beginPath(); c.arc(W-80, 120, 260, 0, Math.PI*2); c.fill();
+  c.fillStyle = 'rgba(46,125,50,.16)'; c.beginPath(); c.arc(60, H-160, 300, 0, Math.PI*2); c.fill();
+  const M = 72; let y = story ? 190 : 110;
+  // cabeçalho
+  c.fillStyle = '#ef5350'; c.font = `800 34px ${F}`; c.fillText('TREINO CONCLUÍDO 💪', M, y);
+  y += 70; c.fillStyle = '#fff'; c.font = `800 60px ${F}`; c.fillText(fitText(c, R.title, W-2*M), M, y);
+  y += 50; c.fillStyle = '#a9b8c6'; c.font = `500 32px ${F}`;
+  const dt = new Date(R.date);
+  c.fillText(dt.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'}) + (R.first ? ` · ${hhmmss(R.first).slice(0,5)}–${hhmmss(R.last).slice(0,5)}` : ''), M, y);
+  // tempo total
+  y += story ? 200 : 160; c.fillStyle = '#fff'; c.font = `900 ${story?190:160}px ${F}`; c.fillText(mmss(R.total), M - 6, y);
+  y += 52; c.fillStyle = '#a9b8c6'; c.font = `600 34px ${F}`; c.fillText('TEMPO DE TREINO', M, y);
+  // indicadores
+  y += story ? 60 : 44;
+  const kp = [['Execução', mmss(R.active)], ['Descanso', mmss(R.rest)], ['Séries', String(R.nsets)], ['Cardio', mmss(R.rope)]];
+  const kw = (W - 2*M - 3*18) / 4, kh = 130;
+  kp.forEach((k, i) => {
+    const x = M + i*(kw+18); rr(c, x, y, kw, kh, 22); c.fillStyle = 'rgba(255,255,255,.08)'; c.fill();
+    c.fillStyle = '#fff'; c.font = `800 44px ${F}`; c.fillText(k[1], x+20, y+62);
+    c.fillStyle = '#a9b8c6'; c.font = `600 24px ${F}`; c.fillText(k[0].toUpperCase(), x+20, y+104);
+  });
+  y += kh + (story ? 70 : 50);
+  // exercícios
+  c.fillStyle = '#fff'; c.font = `800 36px ${F}`; c.fillText('EXERCÍCIOS', M, y); y += 26;
+  const done = R.ex.filter(r => r.sets.some(x => x.end));
+  const footer = story ? 150 : 110, avail = H - footer - y;
+  const rowH = Math.min(story ? 96 : 76, Math.floor(avail / Math.max(done.length, 1)));
+  const fs = Math.max(24, Math.min(34, rowH - 40));
+  done.forEach((r, i) => {
+    const sets = r.sets.filter(x => x.end), tm = sets.reduce((a,x) => a + x.end - x.start, 0);
+    const ry = y + i*rowH;
+    rr(c, M, ry + 8, W-2*M, rowH-12, 18); c.fillStyle = r.cardio ? 'rgba(249,168,37,.14)' : 'rgba(255,255,255,.06)'; c.fill();
+    const cy = ry + 8 + (rowH-12)/2 + fs*0.35;
+    c.fillStyle = r.cardio ? '#ffca28' : '#66bb6a'; c.font = `800 ${fs}px ${F}`; c.fillText('✓', M + 22, cy);
+    const right = `${sets.length}x · ${mmss(tm)}`;
+    c.font = `700 ${fs}px ${F}`; const rw = c.measureText(right).width;
+    c.fillStyle = '#fff'; c.font = `700 ${fs}px ${F}`; c.fillText(fitText(c, r.name, W - 2*M - rw - 110), M + 70, cy);
+    c.fillStyle = '#cfd8e0'; c.font = `700 ${fs}px ${F}`; c.textAlign = 'right'; c.fillText(right, W - M - 22, cy); c.textAlign = 'left';
+  });
+  if (!done.length) { c.fillStyle = '#a9b8c6'; c.font = `500 32px ${F}`; c.fillText('Nenhum exercício registrado', M, y + 60); }
+  // rodapé
+  c.fillStyle = '#a9b8c6'; c.font = `600 30px ${F}`;
+  c.fillText(R.kcal ? `🔥 ~${R.kcal} kcal no cardio` : '#TreinoEmCasa', M, H - (story ? 90 : 60));
+  c.textAlign = 'right'; c.fillText('Treino em Casa', W - M, H - (story ? 90 : 60)); c.textAlign = 'left';
+  return cv.toDataURL('image/png');
+}
+function igName(R){ const d = new Date(R.date); return `treino_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${igFormat}.png`; }
+function renderIg(){
+  if (!shownReport) return;
+  $('igImg').src = drawShareImage(shownReport, igFormat);
+  document.querySelectorAll('.fmt').forEach(b => b.classList.toggle('on', b.dataset.f === igFormat));
+}
+function igSave(){
+  const data = $('igImg').src, name = igName(shownReport);
+  if (window.Android && Android.saveImage) { Android.saveImage(data.split(',')[1], name); return; }
+  const a = document.createElement('a'); a.href = data; a.download = name; a.click();
+}
+function igShare(){
+  const data = $('igImg').src, name = igName(shownReport);
+  if (window.Android && Android.shareImage) { Android.shareImage(data.split(',')[1], name); return; }
+  fetch(data).then(r => r.blob()).then(b => {
+    const file = new File([b], name, {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[file]})) navigator.share({files:[file]}); else igSave();
+  });
+}
+function igBlock(){
+  return `<div class="rex" style="margin-top:14px"><h3>Imagem para o Instagram</h3>
+    <div style="display:flex;gap:8px;margin:6px 0 10px">
+      <button class="tab fmt" data-f="story" style="flex:1">Stories</button>
+      <button class="tab fmt" data-f="feed" style="flex:1">Feed</button></div>
+    <img id="igImg" alt="Imagem do treino" style="width:100%;border-radius:12px;display:block">
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="ghost" id="igSave" style="flex:1;padding:14px;font-weight:700">Salvar na galeria</button>
+      <button class="primary" id="igShare" style="flex:1;padding:14px;font-weight:700">Postar / enviar</button></div></div>`;
+}
+
+let shownReport = null;
+function showReport(R){
+  shownReport = R; $('rBody').innerHTML = reportHTML(R).replace('<div class="kpis">', igBlock() + '<div class="kpis">');
+  document.querySelectorAll('.fmt').forEach(b => b.onclick = () => { igFormat = b.dataset.f; renderIg(); });
+  $('igSave').onclick = igSave; $('igShare').onclick = igShare;
+  $('home').style.display = 'none'; $('report').style.display = 'flex'; $('report').scrollTop = 0;
+  renderIg();
+}
+function finishWorkout(){
+  if (!ses || ses.day !== viewDay || !ses.started) { alert('Nenhuma série registrada ainda neste dia.'); return; }
+  if (ses.phase === 'run') { alert('Encerre a série em andamento antes de finalizar.'); return; }
+  if (!confirm('Finalizar o treino e gerar o relatório?')) return;
+  ses.ended = Date.now();
+  const R = buildReport(ses), hist = load(LS_HIST, []);
+  hist.unshift(R); save(LS_HIST, hist.slice(0, 60));
+  ses = null; save(LS_SES, null);
+  showReport(R);
+}
+function showHistory(){
+  const hist = load(LS_HIST, []);
+  let h = `<h2>Histórico</h2>`;
+  if (!hist.length) h += `<div class="empty">Nenhum treino finalizado ainda.</div>`;
+  h += `<div class="hist">` + hist.map((R,i) => `<button data-i="${i}"><b>${esc(R.title)}</b><br><span style="color:var(--mut);font-size:13px">${new Date(R.date).toLocaleDateString('pt-BR')} · ${mmss(R.total)} · ${R.nsets} séries · cardio ${mmss(R.rope)}</span></button>`).join('') + `</div>`;
+  shownReport = null; $('rBody').innerHTML = h;
+  $('home').style.display = 'none'; $('report').style.display = 'flex';
+  $('rBody').querySelectorAll('.hist button').forEach(b => b.onclick = () => showReport(hist[+b.dataset.i]));
+}
+
+/* ===================== EVENTOS ===================== */
+$('fBack').onclick = closeFocus;
+$('fSkipEx').onclick = () => {
+  if (ses.phase === 'run' && ses.runEx === cur) { alert('Encerre a série em andamento primeiro.'); return; }
+  if (!confirm('Encerrar este exercício com as séries feitas até agora?')) return;
+  ses.ex[cur].closed = true; save(LS_SES, ses); renderFocus();
+};
+$('btnFinish').onclick = finishWorkout;
+$('btnHist').onclick = showHistory;
+$('rClose').onclick = () => { $('report').style.display = 'none'; $('home').style.display = 'block'; renderHome(); };
+$('rCopy').onclick = () => {
+  if (!shownReport) return; const t = reportText(shownReport);
+  if (window.Android && Android.copy) { Android.copy(t); return; }
+  navigator.clipboard && navigator.clipboard.writeText(t).then(() => alert('Relatório copiado.'));
+};
+$('rShare').onclick = () => {
+  if (!shownReport) return; const t = reportText(shownReport);
+  if (window.Android && Android.share) Android.share(t);
+  else if (navigator.share) navigator.share({ text: t });
+  else navigator.clipboard && navigator.clipboard.writeText(t).then(() => alert('Relatório copiado.'));
+};
+// voltar do Android (chamado pela Activity)
+window.onAndroidBack = function(){
+  if ($('report').style.display === 'flex') { $('rClose').onclick(); return true; }
+  if ($('focus').style.display === 'flex') { if (ses && ses.phase === 'run') return true; closeFocus(); return true; }
+  return false;
+};
+
+/* ===================== INÍCIO ===================== */
+renderHome(); startTick();
+if (ses && ses.activeEx != null) openFocus(ses.activeEx);   // reabre o exercício se o app foi fechado no meio
+</script>
+</body>
+</html>
