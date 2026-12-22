@@ -6,7 +6,7 @@ App Android para o treino em casa de segunda a sexta, com cronômetro por série
 1. Abra a aba **Releases** deste repositório no celular e baixe o `TreinoEmCasa.apk` da versão mais recente.
 2. Abra o arquivo. Se o Android pedir, permita **instalar apps desta fonte**.
 
-Cada push na branch `main` gera um APK novo automaticamente (veja a aba **Actions**).
+Cada push na branch `main` gera um APK novo automaticamente (veja a aba **Actions**). Para atualizar, é só instalar o APK novo por cima: os treinos salvos continuam.
 
 ## Como usar
 - Escolha o dia (o dia de hoje vem com contorno amarelo) e toque num exercício.

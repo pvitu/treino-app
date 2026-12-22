@@ -14,11 +14,24 @@ android {
         versionName '1.0'
     }
 
+    // Chave fixa: todo APK gerado pelo GitHub sai com a mesma assinatura,
+    // então a versão nova instala por cima da antiga sem apagar os treinos salvos.
+    signingConfigs {
+        fixa {
+            storeFile file('treino.keystore')
+            storePassword 'treinoemcasa'
+            keyAlias 'treino'
+            keyPassword 'treinoemcasa'
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig signingConfigs.fixa
+        }
         release {
             minifyEnabled false
-            // assinado com a chave de debug para poder instalar direto no celular
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.fixa
         }
     }
 
