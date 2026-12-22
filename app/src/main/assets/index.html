@@ -16,22 +16,38 @@
   :root{
     --bg:#0f1418; --card:#1a2128; --card2:#222b33; --txt:#eef2f5; --mut:#93a1ad;
     --acc:#3d8bfd; --red:#c62828; --red2:#8e1414; --green:#2e7d32; --green2:#1b5e20; --amber:#f9a825;
-    --line:#2c3640;
+    --line:#2c3640; --rope:#e65100;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;overscroll-behavior:none}
   body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-  button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-  header{padding:18px 16px 8px}
+  button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;color:inherit}
+  input,select{font:inherit}
+  .mut{color:var(--mut)}
+  .screen{display:none}
+  #home.on{display:block}
+
+  /* Início */
+  header{padding:18px 16px 4px}
   header h1{margin:0;font-size:22px}
-  header p{margin:4px 0 0;color:var(--mut);font-size:14px}
-  .tabs{display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
-  .tab{flex:1;min-width:58px;padding:10px 0;background:var(--card);color:var(--mut);font-weight:600}
+  header p{margin:6px 0 0;color:var(--mut);font-size:13px}
+  .planchip{margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:var(--card2);padding:10px 14px;font-size:14px;color:var(--txt);max-width:100%}
+  .planchip .pl{color:var(--mut)}
+  .planchip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tabs{display:flex;gap:6px;padding:10px 16px 8px;overflow-x:auto}
+  .tab{flex:1;min-width:54px;padding:8px 2px 7px;background:var(--card);color:var(--mut);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .tab small{font-size:12px;font-weight:600;opacity:.9;white-space:nowrap}
   .tab.on{background:var(--acc);color:#fff}
   .tab.today{outline:2px solid var(--amber);outline-offset:-2px}
   .dayhead{padding:6px 16px 0}
-  .dayhead h2{margin:6px 0 2px;font-size:18px}
+  .dayhead h2{margin:6px 0 2px;font-size:18px;line-height:1.25}
   .dayhead p{margin:0;color:var(--mut);font-size:14px}
+  .rope{margin:10px 16px 0;padding:10px 12px;background:var(--card);border-radius:14px;display:none}
+  .rope .rl{font-size:14px;font-weight:700}
+  .seg{display:flex;gap:6px;margin-top:8px}
+  .seg button{flex:1;padding:9px 0;background:var(--card2);color:var(--mut);font-size:13px;font-weight:700}
+  .seg button.on{background:var(--rope);color:#fff}
+  .rope .rd{margin-top:6px;font-size:12px;color:var(--mut)}
   .list{padding:10px 16px 140px;display:flex;flex-direction:column;gap:10px}
   .ex{background:var(--card);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;text-align:left;color:var(--txt);width:100%}
   .ex .ic{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:22px;flex:none}
@@ -42,56 +58,109 @@
   .ex.done{opacity:.65}
   .ex.done .st{color:#66bb6a}
   .ex.cardio .ic{background:#3b2a12}
-  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:10px}
+  .ex.cta{justify-content:center;font-weight:700;padding:18px;background:var(--card2)}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:10px;z-index:5}
   .bar button{flex:1;padding:16px;font-weight:700;font-size:16px}
   .primary{background:var(--acc);color:#fff}
+  .primary:disabled{opacity:.4}
   .ghost{background:var(--card2);color:var(--txt)}
-  .sesinfo{margin:0 16px;padding:10px 14px;border-radius:12px;background:var(--card2);font-size:14px;color:var(--mut);display:none}
+  .danger{background:#3a1416;color:#ff8a80}
+  .sesinfo{margin:10px 16px 0;padding:10px 14px;border-radius:12px;background:var(--card2);font-size:14px;color:var(--mut);display:none;text-align:left;width:calc(100% - 32px)}
   .sesinfo b{color:var(--txt)}
 
-  /* Tela de foco */
-  #focus{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:var(--bg);transition:background .25s}
+  /* Telas sobrepostas (relatório, planos, editor...) */
+  .ov{position:fixed;inset:0;flex-direction:column;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+  .ov.on{display:flex}
+  .otop{display:flex;align-items:center;justify-content:space-between}
+  .backb{background:var(--card2);color:var(--txt);padding:10px 14px;font-size:14px}
+  .ov h2{margin:12px 0 4px;font-size:20px}
+  .sec{margin:20px 0 6px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+  .wide{width:100%;padding:14px;font-weight:700;margin-top:10px}
+  .row2{display:flex;gap:8px}
+  .row2 button{flex:1;padding:12px 8px;font-size:14px;font-weight:700}
+
+  .pcard{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;border:2px solid transparent}
+  .pcard.on{border-color:var(--acc)}
+  .pcard .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px}
+  .badge{background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;flex:none}
+  .pcard p{margin:6px 0;font-size:14px}
+  .wk{font-size:14px;font-weight:700;margin:8px 0;color:#cfe0ff}
+  .wl{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.6}
+  details{margin-top:8px;font-size:14px;color:var(--mut)}
+  details ul{padding-left:18px;line-height:1.5;margin:6px 0 0}
+  summary{cursor:pointer;color:var(--txt)}
+  .pbtns{display:flex;gap:8px;margin-top:12px}
+  .pbtns button{flex:1;padding:13px;font-weight:700}
+
+  .wrow,.lrow{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);padding:12px;margin-top:8px;text-align:left;color:var(--txt)}
+  .wrow .lt{min-width:44px;height:44px;padding:0 6px;border-radius:12px;background:var(--acc);display:grid;place-items:center;font-weight:800;flex:none;font-size:14px;color:#fff}
+  .wrow .info,.lrow .info{flex:1;min-width:0;font-size:15px}
+  .lrow .ic{width:38px;height:38px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-size:19px;flex:none}
+  .lrow .plus{font-size:24px;font-weight:800;color:var(--acc);flex:none;width:28px;text-align:center}
+  .lrow.added .plus{color:#66bb6a}
+  .week{display:flex;flex-direction:column;gap:8px}
+  .wd{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);padding:10px 12px;border-radius:12px;font-size:15px}
+  .wd select{max-width:62%}
+  select,.txt,.ec input{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px}
+  .txt{width:100%}
+  #libQ{margin-top:8px}
+  .erow{background:var(--card);border-radius:14px;padding:12px;margin-top:8px}
+  .et{display:flex;align-items:center;gap:10px;font-size:15px}
+  .et .ic{font-size:20px;flex:none}
+  .et b{flex:1;min-width:0}
+  .eb{display:flex;gap:4px;flex:none}
+  .eb button{width:34px;height:34px;background:var(--card2);color:var(--txt);font-size:15px;border-radius:10px}
+  .eb button:disabled{opacity:.3}
+  .ec{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .ec label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px;min-width:0}
+  .ec input,.ec select{width:100%;font-size:15px;padding:8px}
+  .step{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border-radius:10px;border:1px solid var(--line)}
+  .step button{width:32px;height:36px;background:transparent;color:var(--txt);font-size:18px;font-weight:800}
+  .step b{color:var(--txt);font-size:15px}
+
+  /* Tela do exercício */
+  #focus{position:fixed;inset:0;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:var(--bg);transition:background .25s}
+  #focus.on{display:flex}
   #focus.run{background:linear-gradient(180deg,var(--red),var(--red2))}
   #focus.rest{background:linear-gradient(180deg,var(--green),var(--green2))}
   #focus.over{background:linear-gradient(180deg,#43a047,#1b5e20)}
   .ftop{display:flex;justify-content:space-between;align-items:center}
   .ftop button{background:rgba(255,255,255,.14);color:#fff;padding:10px 14px;font-size:14px}
-  .fstate{margin-top:18px;font-size:15px;font-weight:800;letter-spacing:.12em;opacity:.9}
-  .fname{font-size:30px;font-weight:800;line-height:1.15;margin:6px 0 4px}
+  .fstate{margin-top:16px;font-size:15px;font-weight:800;letter-spacing:.12em;opacity:.9}
+  .fname{font-size:28px;font-weight:800;line-height:1.15;margin:6px 0 4px}
   .fset{font-size:18px;opacity:.9}
   .ftarget{margin-top:6px;font-size:15px;opacity:.85}
+  .flast{margin-top:6px;font-size:14px;opacity:.85;line-height:1.45}
   .fclock{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
   .big{font-size:88px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
   .sub{margin-top:10px;font-size:17px;opacity:.9;font-variant-numeric:tabular-nums}
+  .fpr{margin-top:12px;font-size:18px;font-weight:800;color:#fff3c4}
   .tip{font-size:14px;opacity:.8;margin-top:14px;max-width:420px}
   .inputs{display:none;gap:10px;margin-bottom:12px}
   .inputs label{flex:1;font-size:13px;opacity:.9}
   .inputs input{width:100%;margin-top:4px;padding:12px;border-radius:12px;border:0;font-size:18px;background:rgba(255,255,255,.92);color:#111}
   .fbtns{display:flex;flex-direction:column;gap:10px}
   .fbtns button{padding:20px;font-size:20px;font-weight:800}
-  .bstart{background:#fff;color:#b71c1c}
-  .bend{background:#fff;color:#b71c1c}
+  .bstart,.bend{background:#fff;color:#b71c1c}
   .bnext{background:#fff;color:#1b5e20}
   .bsec{background:rgba(255,255,255,.16);color:#fff;font-size:16px!important;padding:14px!important}
-  .sets{display:flex;gap:6px;justify-content:center;margin-top:14px}
+  .sets{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap;max-width:300px}
   .sets i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}
   .sets i.d{background:#fff}
   .sets i.r{background:rgba(255,255,255,.75);box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 
   /* Relatório */
-  #report{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
-  #report h2{margin:4px 0}
   .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
   .kpi{background:var(--card);border-radius:14px;padding:12px}
   .kpi .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
   .kpi .l{font-size:12px;color:var(--mut);margin-top:2px}
   .rex{background:var(--card);border-radius:14px;padding:12px;margin-top:10px}
   .rex h3{margin:0 0 6px;font-size:16px}
+  .rex.prs div{font-size:14px;margin-top:4px}
   table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
   th,td{padding:5px 3px;text-align:left;border-bottom:1px solid var(--line)}
   th{color:var(--mut);font-weight:600}
   .note{color:var(--mut);font-size:12px;margin-top:10px}
-  .hist{margin-top:18px}
   .hist button{display:block;width:100%;text-align:left;background:var(--card);color:var(--txt);padding:12px;margin-top:8px}
   .empty{color:var(--mut);font-size:14px;padding:8px 0}
 
@@ -99,6 +168,8 @@
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
   #flash.on{animation:flash .32s ease-in-out 4}
   @keyframes flash{50%{opacity:.6}}
+  #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#2e3a45;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%;text-align:center}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
   /* Dica de instalação no iPhone */
   .install{display:none;margin:4px 16px 6px;padding:12px 44px 12px 14px;border-radius:12px;background:#17324d;color:#d6e6f5;font-size:14px;line-height:1.45;position:relative}
@@ -108,15 +179,18 @@
 </head>
 <body>
 
-<div id="home">
+<!-- ===================== INÍCIO ===================== -->
+<div id="home" class="screen on">
   <header>
     <h1>Treino em Casa</h1>
+    <button class="planchip" id="btnPlan"><span class="pl">Plano:</span> <b id="planName"></b> <span>▾</span></button>
     <p>Toque num exercício para começar. Vermelho = execução, verde = descanso.</p>
   </header>
   <div class="install" id="install">📲 <b>Para instalar:</b> no Safari, toque em <b>⋯</b> → <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>, com <b>Abrir como App Web</b> ligado. Depois, abra pelo ícone.<button id="installX" aria-label="Fechar">✕</button></div>
   <div class="tabs" id="tabs"></div>
   <div class="dayhead"><h2 id="dayTitle"></h2><p id="dayDesc"></p></div>
-  <div class="sesinfo" id="sesinfo"></div>
+  <button class="sesinfo" id="sesinfo"></button>
+  <div class="rope" id="rope"></div>
   <div class="list" id="list"></div>
   <div class="bar">
     <button class="ghost" id="btnHist">Histórico</button>
@@ -124,7 +198,8 @@
   </div>
 </div>
 
-<div id="focus">
+<!-- ===================== EXERCÍCIO ===================== -->
+<div id="focus" class="screen">
   <div class="ftop">
     <button id="fBack">‹ Lista</button>
     <button id="fSkipEx">Encerrar exercício</button>
@@ -133,105 +208,76 @@
   <div class="fname" id="fName"></div>
   <div class="fset" id="fSet"></div>
   <div class="ftarget" id="fTarget"></div>
+  <div class="flast" id="fLast"></div>
   <div class="fclock">
     <div class="big" id="fBig">00:00</div>
     <div class="sub" id="fSub"></div>
     <div class="sets" id="fDots"></div>
+    <div class="fpr" id="fPR"></div>
     <div class="tip" id="fTip"></div>
   </div>
   <div class="inputs" id="fInputs">
-    <label>Repetições<input id="inReps" inputmode="numeric" placeholder="ex.: 10"></label>
-    <label>Carga (kg)<input id="inLoad" inputmode="decimal" placeholder="opcional"></label>
+    <label id="lbReps">Repetições<input id="inReps" inputmode="numeric" placeholder="ex.: 10"></label>
+    <label id="lbLoad">Carga (kg)<input id="inLoad" inputmode="decimal" placeholder="opcional"></label>
   </div>
   <div class="fbtns" id="fBtns"></div>
 </div>
 
-<div id="report">
-  <div class="ftop"><button class="ghost" id="rClose" style="padding:10px 14px">‹ Voltar</button></div>
+<!-- ===================== RELATÓRIO E HISTÓRICO ===================== -->
+<div id="report" class="screen ov">
+  <div class="otop"><button class="backb" data-back>‹ Voltar</button></div>
   <div id="rBody"></div>
   <div class="bar">
     <button class="ghost" id="rCopy">Copiar</button>
     <button class="primary" id="rShare">Compartilhar</button>
   </div>
 </div>
+<div id="hist" class="screen ov">
+  <div class="otop"><button class="backb" data-back>‹ Voltar</button></div>
+  <div id="hBody"></div>
+</div>
+
+<!-- ===================== PLANOS E MEU TREINO ===================== -->
+<div id="plans" class="screen ov">
+  <div class="otop"><button class="backb" data-back>‹ Voltar</button></div>
+  <div id="pBody"></div>
+</div>
+<div id="editor" class="screen ov">
+  <div class="otop"><button class="backb" data-back>‹ Voltar</button></div>
+  <div id="eBody"></div>
+  <div class="bar"><button class="primary" id="eUse">Usar meu treino</button></div>
+</div>
+<div id="wedit" class="screen ov">
+  <div class="otop"><button class="backb" data-back>‹ Meu treino</button></div>
+  <div id="wBody"></div>
+</div>
+<div id="lib" class="screen ov">
+  <div class="otop"><button class="backb" data-back>‹ Pronto</button></div>
+  <h2>Adicionar exercício</h2>
+  <div class="mut" style="font-size:14px">Só exercícios que dá para fazer em casa com halteres, barra com anilhas, barra fixa, corda, cadeira e o peso do corpo.</div>
+  <input class="txt" id="libQ" placeholder="Buscar exercício..." autocomplete="off">
+  <div id="lBody"></div>
+</div>
 
 <div id="flash"></div>
+<div id="toast"></div>
 
 <script>
-/* ===================== PLANO DE TREINO ===================== */
-// rest = descanso em segundos; time = duração alvo da série em segundos (exercícios por tempo)
-const PLAN = [
-  { key:'seg', short:'Seg', title:'Segunda — Empurrar', desc:'Peito, ombro, tríceps + corda', ex:[
-    {n:'Flexão de chão', s:4, t:'máximo com boa forma', rest:75, ic:'💪', tip:'Corpo reto, desça até o peito quase tocar o chão.'},
-    {n:'Desenvolvimento com barra', s:4, t:'8–10 reps', rest:90, ic:'🏋️', tip:'Contraia abdômen e glúteo para não arquear a lombar.'},
-    {n:'Elevação lateral com halteres', s:3, t:'12–15 reps', rest:50, ic:'💪', tip:'Suba até a altura dos ombros, sem balançar.'},
-    {n:'Tríceps francês com halter', s:3, t:'10–12 reps', rest:60, ic:'💪', tip:'Cotovelos apontando para cima e parados.'},
-    {n:'Prancha', s:3, t:'40 s', time:40, rest:45, ic:'⏱️', tip:'Quadril alinhado, abdômen contraído.'},
-    {n:'Pular corda', s:5, t:'1 min', time:60, rest:30, ic:'🔥', cardio:true, tip:'Saltos baixos, na ponta dos pés, punhos girando a corda.'}
-  ]},
-  { key:'ter', short:'Ter', title:'Terça — Pernas', desc:'Pernas, abdômen + corda', ex:[
-    {n:'Levantamento terra', s:4, t:'8 reps', rest:90, ic:'🏋️', tip:'Costas neutras, barra rente às pernas.'},
-    {n:'Búlgaro', s:3, t:'10 reps cada perna', rest:75, ic:'🦵', tip:'Joelho da frente na linha do pé, desça controlado.'},
-    {n:'Agachamento goblet', s:3, t:'12 reps', rest:60, ic:'🦵', tip:'Halter colado ao peito, desça até a coxa ficar paralela.'},
-    {n:'Panturrilha em pé com halteres', s:3, t:'15 reps', rest:45, ic:'🦵', tip:'Suba o máximo e segure 1 s no topo.'},
-    {n:'Abdominal infra', s:3, t:'15 reps', rest:45, ic:'⏱️', tip:'Lombar colada no chão, desça as pernas devagar.'},
-    {n:'Pular corda', s:5, t:'1 min', time:60, rest:30, ic:'🔥', cardio:true, tip:'Mantenha o ritmo constante e a respiração solta.'}
-  ]},
-  { key:'qua', short:'Qua', title:'Quarta — Puxar', desc:'Costas, bíceps + corda', ex:[
-    {n:'Barra fixa', s:4, t:'máximo', rest:90, ic:'🧗', tip:'Abaixo de 5 reps, complete com negativas (desça em 3–5 s).'},
-    {n:'Remada unilateral', s:4, t:'10–12 reps cada lado', rest:60, ic:'🏋️', tip:'Puxe o cotovelo para trás, perto do corpo.'},
-    {n:'Rosca direta', s:3, t:'10–12 reps', rest:60, ic:'💪', tip:'Cotovelos colados ao corpo, sem balançar o tronco.'},
-    {n:'Rosca martelo', s:3, t:'12 reps', rest:60, ic:'💪', tip:'Pegada neutra, desça em 2–3 s.'},
-    {n:'Prancha lateral', s:3, t:'30 s cada lado', time:60, rest:45, ic:'⏱️', tip:'Troque de lado na metade do tempo.'},
-    {n:'Pular corda', s:5, t:'1 min', time:60, rest:30, ic:'🔥', cardio:true, tip:'Se errar o salto, retome sem parar o cronômetro.'}
-  ]},
-  { key:'qui', short:'Qui', title:'Quinta — Cardio com corda', desc:'Dia de queimar: corda intervalada e core', ex:[
-    {n:'Corda leve (aquecimento)', s:1, t:'3 min em ritmo leve', time:180, rest:60, ic:'🔥', cardio:true, tip:'Ritmo confortável, só para aquecer.'},
-    {n:'Corda intervalada', s:10, t:'40 s rápido', time:40, rest:20, ic:'🔥', cardio:true, tip:'O mais rápido que conseguir com boa técnica.'},
-    {n:'Burpee + mountain climber', s:4, t:'40 s', time:40, rest:20, ic:'⚡', cardio:true, tip:'Alterne: uma rodada de cada.'},
-    {n:'Abdominal infra', s:3, t:'15 reps', rest:45, ic:'⏱️', tip:'Lombar colada no chão.'},
-    {n:'Corda leve (desaquecimento)', s:1, t:'3 min', time:180, rest:0, ic:'🔥', cardio:true, tip:'Vá diminuindo o ritmo até o fim.'}
-  ]},
-  { key:'sex', short:'Sex', title:'Sexta — Full body', desc:'Corpo inteiro + finalizador de corda', ex:[
-    {n:'Stiff com halteres', s:3, t:'10 reps', rest:75, ic:'🏋️', tip:'Joelhos levemente flexionados, quadril para trás.'},
-    {n:'Flexão de chão', s:3, t:'máximo', rest:60, ic:'💪', tip:'Corpo reto do calcanhar à cabeça.'},
-    {n:'Barra fixa', s:3, t:'máximo', rest:90, ic:'🧗', tip:'Desça até estender os braços.'},
-    {n:'Desenvolvimento com halteres', s:3, t:'10 reps', rest:60, ic:'🏋️', tip:'Não arqueie a lombar.'},
-    {n:'Remada unilateral', s:3, t:'12 reps cada lado', rest:60, ic:'🏋️', tip:'Costas retas, apoio firme no banco.'},
-    {n:'Pular corda (finalizador)', s:6, t:'45 s', time:45, rest:30, ic:'🔥', cardio:true, tip:'Último esforço do dia: acelere.'}
-  ]}
-];
-const BODY_KG = 72;          // usado só na estimativa de calorias da corda
-const ROPE_MET = 11;         // MET aproximado de pular corda em ritmo moderado
-
-/* ===================== ESTADO ===================== */
-const LS_SES = 'treino.sessao.v1', LS_HIST = 'treino.historico.v1';
-function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
-function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-
-let ses = load(LS_SES, null);   // sessão em andamento
-let viewDay = ses ? ses.day : todayKey();
-let cur = null;                 // índice do exercício na tela de foco
-let tick = null;
-
-function todayKey(){ const d = new Date().getDay(); return ['seg','seg','ter','qua','qui','sex','seg'][d]; }
-function dayObj(k){ return PLAN.find(p => p.key === k); }
-function newSession(day){
-  return { id: Date.now(), day, started: null, ended: null,
-    ex: dayObj(day).ex.map(e => ({ name:e.n, cardio:!!e.cardio, target:e.t, planned:e.s, sets:[], closed:false })),
-    lastEnd: null, phase: null, activeEx: null };
-}
-function ensureSession(){
-  if (!ses || ses.day !== viewDay) { ses = newSession(viewDay); save(LS_SES, ses); }
-  return ses;
-}
-
 /* ===================== UTIL ===================== */
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
 function mmss(ms){ ms = Math.max(0, Math.round(ms/1000)); const h = Math.floor(ms/3600), m = Math.floor(ms%3600/60), s = ms%60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`; }
 function hhmmss(t){ const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
-function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function norm(s){ return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function num(v){ if (v == null || v === '') return null; const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; }
+function fmtNum(n){ return Number(n).toLocaleString('pt-BR', {maximumFractionDigits: 2}); }
+function fmtKg(n){ return fmtNum(n) + ' kg'; }
+function fmtDur(sec){ sec = Math.round(sec); if (sec < 60) return sec + ' s'; const m = Math.floor(sec/60), s = sec % 60; return s ? `${m} min ${s} s` : `${m} min`; }
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1600); }
+
 const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function vibrate(ms){ try{ if (window.Android && Android.vibrate) Android.vibrate(ms); else if (navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
 
@@ -273,167 +319,499 @@ async function keepAwake(){
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
 document.addEventListener('click', keepAwake);
 
-/* ===================== LISTA ===================== */
-function renderTabs(){
-  const t = todayKey();
-  $('tabs').innerHTML = PLAN.map(p => `<button class="tab ${p.key===viewDay?'on':''} ${p.key===t?'today':''}" data-k="${p.key}">${p.short}</button>`).join('');
-  $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => {
-    if (ses && ses.started && !ses.ended && b.dataset.k !== ses.day) {
-      if (!confirm('Há um treino em andamento. Trocar de dia descarta esse treino. Continuar?')) return;
-      ses = null; save(LS_SES, null);
+/* ===================== BIBLIOTECA DE EXERCÍCIOS ===================== */
+// Tudo aqui dá para fazer em casa com: 2 pares de halteres, barra de rosca + anilhas (2 de 10 kg e 6 de 5 kg),
+// barra fixa, corda de pular, cadeira/sofá e o peso do corpo.
+// s = séries · t = meta · rest = descanso (s) · time = duração da série (s) · bw = peso do corpo (sem carga)
+// hold = o resultado é o tempo segurando · load = série por tempo que também anota carga · cardio = conta como cardio
+const LIB = [
+  {id:'aq_ombro', g:'Aquecimento', n:'Aquecimento: mobilidade de ombro', s:1, t:'5 min', time:300, rest:0, ic:'🔄', warm:true, tip:'Rotações de braço, elevações sem peso e círculos com os ombros.'},
+  {id:'aq_geral', g:'Aquecimento', n:'Aquecimento geral', s:1, t:'5 min', time:300, rest:0, ic:'🔄', warm:true, tip:'Polichinelo, agachamento livre e rotações de quadril e ombro.'},
+
+  {id:'desenv_barra', g:'Ombro', n:'Desenvolvimento com barra em pé', s:4, t:'6–10', rest:120, ic:'🏋️', tip:'Core firme, sem arquear a lombar.'},
+  {id:'desenv_halt', g:'Ombro', n:'Desenvolvimento com halteres', s:3, t:'8–12', rest:90, ic:'🏋️', tip:'Cotovelos levemente à frente do corpo, sem arquear a lombar.'},
+  {id:'arnold', g:'Ombro', n:'Desenvolvimento Arnold com halteres', s:3, t:'8–12', rest:90, ic:'🏋️', tip:'Gire as palmas para a frente durante a subida.'},
+  {id:'elev_lat', g:'Ombro', n:'Elevação lateral com halteres', s:4, t:'12–15', rest:60, ic:'💪', tip:'Suba até a altura do ombro, cotovelos levemente dobrados.'},
+  {id:'elev_lat_uni', g:'Ombro', n:'Elevação lateral unilateral inclinada', s:3, t:'12–15', rest:60, ic:'💪', tip:'Segure em um apoio e incline o corpo para o lado oposto.'},
+  {id:'elev_front', g:'Ombro', n:'Elevação frontal com halteres', s:3, t:'10–12', rest:60, ic:'💪', tip:'Suba até a linha dos olhos, sem balançar o tronco.'},
+  {id:'cruc_inv', g:'Ombro', n:'Crucifixo inverso curvado', s:3, t:'12–15', rest:60, ic:'💪', tip:'Tronco inclinado, carga leve, aperte as escápulas (ombro posterior).'},
+  {id:'remada_alta', g:'Ombro', n:'Remada alta com barra', s:3, t:'10–12', rest:60, ic:'🏋️', tip:'Puxe a barra até a altura do peito, cotovelos acima das mãos.'},
+  {id:'encolh', g:'Ombro', n:'Encolhimento com halteres', s:3, t:'12–15', rest:60, ic:'💪', tip:'Suba os ombros em direção às orelhas e segure 1 s.'},
+  {id:'pike', g:'Ombro', n:'Flexão pike', s:3, t:'8–12', rest:60, ic:'🤸', bw:true, tip:'Quadril alto, desça a cabeça entre as mãos.'},
+
+  {id:'flexao', g:'Peito', n:'Flexão de chão', s:3, t:'Máx.', rest:75, ic:'💪', bw:true, tip:'Corpo reto, desça até o peito quase tocar o chão.'},
+  {id:'flexao_fech', g:'Peito', n:'Flexão fechada', s:3, t:'Até a falha −2', rest:90, ic:'💪', bw:true, tip:'Mãos próximas, cotovelos rentes ao corpo.'},
+  {id:'flexao_pes', g:'Peito', n:'Flexão com pés elevados', s:3, t:'8–12', rest:75, ic:'💪', bw:true, tip:'Pés na cadeira, corpo reto do calcanhar à cabeça.'},
+  {id:'flexao_incl', g:'Peito', n:'Flexão inclinada (mãos na cadeira)', s:3, t:'12–15', rest:60, ic:'💪', bw:true, tip:'Mais leve: boa para aprender ou para terminar o treino.'},
+  {id:'supino_chao', g:'Peito', n:'Supino com halteres no chão', s:4, t:'8–12', rest:90, ic:'🏋️', tip:'Cotovelos a 45°, encoste o braço no chão e suba.'},
+  {id:'cruc_chao', g:'Peito', n:'Crucifixo com halteres no chão', s:3, t:'12–15', rest:60, ic:'💪', tip:'Braços levemente dobrados, abra até o cotovelo tocar o chão.'},
+  {id:'pullover', g:'Peito', n:'Pullover com halter', s:3, t:'10–12', rest:60, ic:'💪', tip:'Deitado, leve o halter para trás da cabeça com os braços quase estendidos.'},
+
+  {id:'barra', g:'Costas', n:'Barra fixa', s:4, t:'Máx.', rest:120, ic:'🧗', bw:true, tip:'Desça até estender os braços por completo.'},
+  {id:'barra_sup', g:'Costas', n:'Barra fixa supinada', s:3, t:'Máx.', rest:120, ic:'🧗', bw:true, tip:'Palmas viradas para você, leve o peito em direção à barra.'},
+  {id:'barra_neg', g:'Costas', n:'Barra fixa negativa', s:3, t:'5 (descendo em 5 s)', rest:90, ic:'🧗', bw:true, tip:'Suba com impulso e desça bem devagar.'},
+  {id:'remada_uni', g:'Costas', n:'Remada unilateral com halter', s:4, t:'8–12 cada lado', rest:90, ic:'🏋️', tip:'Puxe o cotovelo em direção ao quadril.'},
+  {id:'remada_barra', g:'Costas', n:'Remada curvada com barra', s:4, t:'8–12', rest:90, ic:'🏋️', tip:'Tronco inclinado, costas retas, puxe a barra até o umbigo.'},
+  {id:'remada_halt', g:'Costas', n:'Remada curvada com halteres', s:3, t:'10–12', rest:75, ic:'🏋️', tip:'Costas retas, cotovelos rentes ao corpo.'},
+  {id:'superman', g:'Costas', n:'Superman (lombar)', s:3, t:'12–15', rest:45, ic:'🦸', bw:true, tip:'De bruços, eleve braços e pernas e segure 1 s.'},
+
+  {id:'rosca_barra', g:'Bíceps', n:'Rosca direta com barra', s:3, t:'8–12', rest:60, ic:'💪', tip:'Cotovelos colados ao corpo, sem balançar o tronco.'},
+  {id:'rosca_alt', g:'Bíceps', n:'Rosca alternada com halteres', s:3, t:'10–12 cada braço', rest:60, ic:'💪', tip:'Gire o punho durante a subida.'},
+  {id:'rosca_martelo', g:'Bíceps', n:'Rosca martelo', s:3, t:'10–12', rest:60, ic:'💪', tip:'Pegada neutra, cotovelos parados.'},
+  {id:'rosca_conc', g:'Bíceps', n:'Rosca concentrada', s:3, t:'10–12 cada braço', rest:45, ic:'💪', tip:'Sentado, cotovelo apoiado na parte interna da coxa.'},
+  {id:'rosca_21', g:'Bíceps', n:'Rosca 21 com barra', s:3, t:'21 (7+7+7)', rest:75, ic:'💪', tip:'7 na metade de baixo, 7 na metade de cima e 7 completas.'},
+
+  {id:'testa', g:'Tríceps', n:'Tríceps testa com barra (no chão)', s:3, t:'8–12', rest:90, ic:'💪', tip:'Deitado no chão; só o antebraço se move, cotovelos fixos.'},
+  {id:'ext_cabeca', g:'Tríceps', n:'Extensão de tríceps acima da cabeça (1 halter)', s:3, t:'10–15', rest:60, ic:'💪', tip:'Cotovelos apontando para cima, perto da cabeça.'},
+  {id:'coice', g:'Tríceps', n:'Tríceps coice com halter', s:3, t:'12–15 cada braço', rest:45, ic:'💪', tip:'Tronco inclinado, estenda o braço para trás e segure 1 s.'},
+  {id:'mergulho', g:'Tríceps', n:'Mergulho na cadeira', s:3, t:'Máx.', rest:60, ic:'🪑', bw:true, tip:'Cadeira firme, encostada na parede.'},
+  {id:'supino_fech', g:'Tríceps', n:'Supino fechado com barra no chão', s:3, t:'8–12', rest:90, ic:'🏋️', tip:'Mãos na largura dos ombros, cotovelos rentes ao corpo.'},
+  {id:'flexao_diam', g:'Tríceps', n:'Flexão diamante', s:3, t:'Máx.', rest:75, ic:'💪', bw:true, tip:'Mãos juntas formando um losango embaixo do peito.'},
+
+  {id:'punho', g:'Antebraço', n:'Rosca de punho com barra', s:3, t:'15–20', rest:45, ic:'✊', tip:'Antebraço apoiado na coxa, só o punho se move.'},
+  {id:'punho_inv', g:'Antebraço', n:'Rosca de punho invertida', s:3, t:'15–20', rest:45, ic:'✊', tip:'Palmas para baixo, movimento curto e controlado.'},
+  {id:'rosca_inv', g:'Antebraço', n:'Rosca inversa com barra', s:3, t:'10–12', rest:60, ic:'✊', tip:'Pegada pronada (palmas para baixo), sem balançar.'},
+  {id:'dead_hang', g:'Antebraço', n:'Pendurado na barra fixa (dead hang)', s:3, t:'Máx. tempo', rest:60, ic:'🧗', hold:true, tip:'Ombros ativos. O app conta os segundos: encerre a série quando soltar.'},
+  {id:'fazendeiro', g:'Antebraço', n:'Caminhada do fazendeiro', s:3, t:'40 s', time:40, load:true, rest:60, ic:'🚶', tip:'Halter pesado em cada mão, postura ereta. Anote a carga de cada halter.'},
+  {id:'pinca', g:'Antebraço', n:'Pinça com anilhas', s:3, t:'Máx. tempo', rest:45, ic:'✊', hold:true, tip:'Segure duas anilhas de 5 kg juntas pela borda, só com os dedos.'},
+
+  {id:'terra', g:'Pernas', n:'Levantamento terra com barra', s:4, t:'6–10', rest:120, ic:'🏋️', tip:'Coluna neutra, barra próxima das pernas.'},
+  {id:'bulgaro', g:'Pernas', n:'Búlgaro com halteres', s:3, t:'8–12 cada perna', rest:90, ic:'🦵', tip:'Pé de trás apoiado em cadeira ou sofá.'},
+  {id:'goblet', g:'Pernas', n:'Agachamento goblet', s:3, t:'10–12', rest:75, ic:'🦵', tip:'Halter colado ao peito, desça até a coxa ficar paralela ao chão.'},
+  {id:'agach_halt', g:'Pernas', n:'Agachamento com halteres', s:4, t:'8–12', rest:90, ic:'🦵', tip:'Halteres ao lado do corpo, peito aberto, joelhos na linha dos pés.'},
+  {id:'sumo', g:'Pernas', n:'Agachamento sumô com halter', s:3, t:'12–15', rest:60, ic:'🦵', tip:'Pés bem afastados e pontas para fora; segure o halter entre as pernas.'},
+  {id:'afundo', g:'Pernas', n:'Afundo reverso com halteres', s:3, t:'10 cada perna', rest:75, ic:'🦵', tip:'Passo para trás, joelho de trás quase encostando no chão.'},
+  {id:'stiff_halt', g:'Pernas', n:'Stiff com halteres', s:3, t:'10–12', rest:90, ic:'🏋️', tip:'Joelhos levemente flexionados, leve o quadril para trás.'},
+  {id:'stiff_barra', g:'Pernas', n:'Stiff com barra', s:3, t:'8–12', rest:90, ic:'🏋️', tip:'Barra rente às pernas, quadril para trás, costas retas.'},
+  {id:'pelvica', g:'Pernas', n:'Elevação pélvica com barra', s:3, t:'12–15', rest:60, ic:'🍑', tip:'Costas apoiadas no sofá, barra no quadril; suba e aperte o glúteo.'},
+  {id:'stepup', g:'Pernas', n:'Subida na cadeira com halteres', s:3, t:'10 cada perna', rest:75, ic:'🦵', tip:'Cadeira firme; suba empurrando com o calcanhar.'},
+  {id:'panturrilha', g:'Pernas', n:'Panturrilha em pé com halteres', s:4, t:'15–20', rest:45, ic:'🦵', tip:'Suba o máximo e segure 1 s no topo.'},
+
+  {id:'elev_pernas', g:'Core', n:'Elevação de pernas na barra fixa', s:3, t:'10–15', rest:60, ic:'🧗', bw:true, tip:'Sem balanço, suba as pernas com controle.'},
+  {id:'elev_joelhos', g:'Core', n:'Elevação de joelhos na barra fixa', s:3, t:'12–15', rest:60, ic:'🧗', bw:true, tip:'Versão mais leve da elevação de pernas.'},
+  {id:'prancha', g:'Core', n:'Prancha', s:3, t:'40 s', time:40, rest:45, ic:'⏱️', tip:'Quadril alinhado, abdômen contraído.'},
+  {id:'prancha_lat', g:'Core', n:'Prancha lateral', s:3, t:'30 s cada lado', time:60, rest:45, ic:'⏱️', tip:'Troque de lado na metade do tempo.'},
+  {id:'abd_infra', g:'Core', n:'Abdominal infra (deitado)', s:3, t:'15', rest:45, ic:'⏱️', bw:true, tip:'Lombar colada no chão, desça as pernas devagar.'},
+  {id:'abd_crunch', g:'Core', n:'Abdominal crunch', s:3, t:'15–20', rest:45, ic:'⏱️', bw:true, tip:'Suba só até tirar as escápulas do chão.'},
+  {id:'russian', g:'Core', n:'Russian twist com anilha', s:3, t:'20 (10 cada lado)', rest:45, ic:'🔁', tip:'Pés fora do chão se conseguir; gire o tronco, não só os braços.'},
+  {id:'dead_bug', g:'Core', n:'Dead bug', s:3, t:'10 cada lado', rest:45, ic:'🪲', bw:true, tip:'Lombar no chão; estenda braço e perna opostos devagar.'},
+
+  {id:'corda_leve', g:'Cardio e corda', n:'Corda — ritmo leve', s:3, t:'2 min', time:120, rest:45, ic:'🔥', cardio:true, tip:'Saltos baixos, na ponta dos pés, respiração solta.'},
+  {id:'corda_mod', g:'Cardio e corda', n:'Corda — ritmo moderado', s:6, t:'1 min', time:60, rest:30, ic:'🔥', cardio:true, tip:'Ritmo constante; se errar o salto, retome sem parar o cronômetro.'},
+  {id:'corda_tiros', g:'Cardio e corda', n:'Corda — tiros', s:10, t:'40 s rápido', time:40, rest:20, ic:'🔥', cardio:true, tip:'O mais rápido que conseguir com boa técnica.'},
+  {id:'corda_corrida', g:'Cardio e corda', n:'Corda — corridinha (alternando os pés)', s:5, t:'1 min', time:60, rest:30, ic:'🔥', cardio:true, tip:'Alterne os pés como se corresse no lugar.'},
+  {id:'corda_aquec', g:'Cardio e corda', n:'Corda leve (aquecimento)', s:1, t:'3 min', time:180, rest:60, ic:'🔥', cardio:true, tip:'Ritmo confortável, só para aquecer.'},
+  {id:'corda_desaq', g:'Cardio e corda', n:'Corda leve (desaquecimento)', s:1, t:'3 min', time:180, rest:0, ic:'🔥', cardio:true, tip:'Vá diminuindo o ritmo até o fim.'},
+  {id:'burpee', g:'Cardio e corda', n:'Burpee', s:4, t:'40 s', time:40, rest:20, ic:'⚡', cardio:true, tip:'Peito no chão e salto no final; mantenha o ritmo.'},
+  {id:'mountain', g:'Cardio e corda', n:'Mountain climber', s:3, t:'40 s', time:40, rest:30, ic:'⚡', cardio:true, tip:'Quadril baixo, joelhos rápidos em direção ao peito.'},
+  {id:'polichinelo', g:'Cardio e corda', n:'Polichinelo', s:3, t:'1 min', time:60, rest:30, ic:'⚡', cardio:true, tip:'Braços estendidos, ritmo constante.'},
+  {id:'agach_salto', g:'Cardio e corda', n:'Agachamento com salto', s:3, t:'12', rest:60, ic:'⚡', bw:true, cardio:true, tip:'Aterrisse suave, joelhos alinhados com os pés.'}
+];
+const L = {}; LIB.forEach(x => { L[x.id] = x; });
+function E(id, o){ const b = L[id]; if (!b) throw new Error('Exercício não cadastrado: ' + id); return Object.assign({}, b, o || {}); }
+
+/* ===================== MÓDULO DE CORDA E PLANOS ===================== */
+const ROPE = {
+  leve:     {label:'Leve',     desc:'No final: corda 3 × 2 min, descanso 45 s (≈ 8 min).',     ex:['corda_leve']},
+  moderada: {label:'Moderada', desc:'No final: corda 6 × 1 min, descanso 30 s (≈ 9 min).',     ex:['corda_mod']},
+  intensa:  {label:'Intensa',  desc:'No final: 10 tiros de corda de 40 s, descanso 20 s (≈ 10 min).', ex:['corda_tiros']}
+};
+// Sessão só de cardio (aba 🔥 e quarta do plano Superior/Inferior)
+const CARDIO = {short:'Corda', name:'Cardio com corda + core', cardio:true, note:'Bom para os dias de descanso',
+  ex:[E('corda_aquec'), E('corda_tiros'), E('corda_corrida', {s:4}), E('burpee', {s:3}), E('prancha', {rest:30}), E('corda_desaq')]};
+
+const PLANS = {
+  planilha: {
+    id:'planilha', name:'Treino ABC (planilha)',
+    about:'A sua planilha em ABCAB: A e B duas vezes na semana e C uma vez.',
+    notes:[
+      'Progressão: comece com a carga em que você faz o mínimo da faixa de reps. Quando fizer o máximo em todas as séries, aumente a carga (anilhas de 5 kg nos halteres).',
+      'Na barra fixa e nas flexões, aumente as repetições.',
+      'Aquecimento de 5 min de mobilidade de ombro antes dos treinos A e C.',
+      'Antebraço recupera rápido. Se os punhos doerem, tire a rosca de punho de um dos dias.',
+      'Barriga: quem reduz é o déficit calórico. Caminhar de 30 a 40 min nos dias de descanso também ajuda.'
+    ],
+    week:{seg:'A', ter:'B', qua:'C', qui:'A', sex:'B'},
+    workouts:{
+      A:{short:'A', name:'Ombro + Tríceps', note:'Dia mais pesado', ex:[E('aq_ombro'), E('desenv_barra'), E('elev_lat'), E('flexao_fech'), E('testa'), E('ext_cabeca'), E('punho')]},
+      B:{short:'B', name:'Costas + Bíceps + Antebraço', ex:[E('barra'), E('remada_uni'), E('cruc_inv'), E('rosca_inv'), E('rosca_martelo'), E('dead_hang'), E('punho_inv')]},
+      C:{short:'C', name:'Pernas + Ombro + Tríceps + Core', ex:[E('aq_ombro'), E('terra'), E('bulgaro'), E('arnold'), E('elev_lat_uni'), E('mergulho'), E('fazendeiro'), E('elev_pernas')]}
     }
-    viewDay = b.dataset.k; renderHome();
-  });
+  },
+  supinf: {
+    id:'supinf', name:'Superior / Inferior + Corda',
+    about:'Plano novo: cada músculo 2 vezes por semana, pernas 2 vezes (gasta mais energia) e um dia só de corda.',
+    notes:[
+      'Superior A e Inferior A são os dias de força: menos repetições e mais carga. Os dias B têm mais volume.',
+      'Quando completar o topo da faixa em todas as séries, aumente a carga na sessão seguinte.',
+      'Quarta é o dia da corda: ajuda na barriga sem cansar os mesmos músculos do dia anterior.'
+    ],
+    week:{seg:'SA', ter:'IA', qua:'CO', qui:'SB', sex:'IB'},
+    workouts:{
+      SA:{short:'Sup A', name:'Superior A — força', ex:[E('aq_ombro'), E('desenv_barra', {t:'6–8'}), E('barra'), E('supino_chao', {t:'8–10'}), E('remada_barra', {s:3, t:'8–10'}), E('rosca_barra', {t:'8–10'}), E('testa', {t:'8–10', rest:75})]},
+      IA:{short:'Inf A', name:'Inferior A — força', ex:[E('aq_geral'), E('terra', {t:'6–8'}), E('bulgaro'), E('pelvica'), E('panturrilha'), E('elev_pernas'), E('prancha')]},
+      CO:Object.assign({}, CARDIO),
+      SB:{short:'Sup B', name:'Superior B — volume', ex:[E('arnold'), E('barra_sup'), E('flexao_fech', {rest:75}), E('remada_uni', {s:3, t:'10–12 cada lado', rest:75}), E('elev_lat', {rest:45}), E('rosca_martelo'), E('mergulho')]},
+      IB:{short:'Inf B', name:'Inferior B — volume', ex:[E('aq_geral'), E('goblet', {s:4}), E('stiff_halt'), E('afundo'), E('fazendeiro'), E('russian'), E('burpee')]}
+    }
+  }
+};
+const BODY_KG = 72;          // usado só na estimativa de calorias do cardio
+const ROPE_MET = 11;         // MET aproximado de pular corda em ritmo moderado
+
+const DAYS = [{k:'seg',s:'Seg',l:'Segunda'},{k:'ter',s:'Ter',l:'Terça'},{k:'qua',s:'Qua',l:'Quarta'},{k:'qui',s:'Qui',l:'Quinta'},{k:'sex',s:'Sex',l:'Sexta'},{k:'sab',s:'Sáb',l:'Sábado'},{k:'dom',s:'Dom',l:'Domingo'}];
+const DAY = {}; DAYS.forEach(d => { DAY[d.k] = d; });
+function dayLabel(k){ return k === 'cardio' ? 'Cardio' : (DAY[k] ? DAY[k].l : k); }
+
+/* ===================== DADOS SALVOS ===================== */
+const LS_SES = 'treino.sessao.v2', LS_HIST = 'treino.historico.v1', LS_CFG = 'treino.config.v1', LS_CUSTOM = 'treino.meutreino.v1', LS_REC = 'treino.recordes.v1';
+
+function getCustom(){
+  const c = load(LS_CUSTOM, null);
+  return {id:'custom', name:'Meu treino', week:(c && c.week) || {}, workouts:(c && c.workouts) || {}};
 }
-function renderHome(){
-  renderTabs();
-  const d = dayObj(viewDay);
-  $('dayTitle').textContent = d.title; $('dayDesc').textContent = d.desc;
-  const s = (ses && ses.day === viewDay) ? ses : null;
-  $('list').innerHTML = d.ex.map((e,i) => {
-    const r = s ? s.ex[i] : null, done = r ? r.sets.filter(x => x.end).length : 0;
-    const fin = r && (r.closed || done >= e.s);
-    return `<button class="ex ${e.cardio?'cardio':''} ${fin?'done':''}" data-i="${i}">
-      <span class="ic">${e.ic}</span>
-      <span class="info"><div class="nm">${esc(e.n)}</div><div class="meta">${e.s} x ${esc(e.t)} · descanso ${e.rest}s</div></span>
-      <span class="st">${fin ? '✓' : done + '/' + e.s}</span></button>`;
-  }).join('');
-  $('list').querySelectorAll('.ex').forEach(b => b.onclick = () => openFocus(+b.dataset.i));
-  const si = $('sesinfo');
-  if (s && s.started) { si.style.display = 'block'; si.innerHTML = `Treino iniciado às <b>${hhmmss(s.started)}</b> · <b id="sesClock">${mmss(Date.now()-s.started)}</b>`; }
-  else si.style.display = 'none';
+function saveCustom(c){ save(LS_CUSTOM, {week:c.week, workouts:c.workouts}); }
+function getPlan(id){ return id === 'custom' ? getCustom() : (PLANS[id] || PLANS.planilha); }
+function visibleTabs(plan){
+  const t = ['seg','ter','qua','qui','sex'];
+  ['sab','dom'].forEach(k => { if (plan.week[k] && plan.workouts[plan.week[k]]) t.push(k); });
+  t.push('cardio'); return t;
+}
+function weekdayKey(){ return ['dom','seg','ter','qua','qui','sex','sab'][new Date().getDay()]; }
+function todayTab(plan){ const k = weekdayKey(); return visibleTabs(plan).includes(k) ? k : 'cardio'; }
+function dayWorkout(plan, day){
+  if (day === 'cardio') return Object.assign({id:'cardio'}, CARDIO);
+  const id = plan.week[day], w = id && plan.workouts[id];
+  return w ? Object.assign({id}, w) : null;
+}
+function workoutTitle(w){
+  if (!w) return '';
+  if (w.id === 'cardio') return 'Cardio com corda';
+  return /^[A-Z]$/.test(w.short) ? (w.name ? `Treino ${w.short} — ${w.name}` : `Treino ${w.short}`) : (w.name || w.short);
+}
+function metaText(d){ if (d.time) return d.t || fmtDur(d.time); return /^[\d\s–-]+$/.test(d.t || '') ? d.t + ' reps' : (d.t || ''); }
+function withRope(w){
+  const defs = w.ex.map(d => Object.assign({}, d));
+  if (!w.cardio && ROPE[cfg.rope]) ROPE[cfg.rope].ex.forEach(id => defs.push(E(id, {module:true})));
+  return defs;
+}
+function estMin(defs){ return Math.round(defs.reduce((a, d) => a + d.s * ((d.time || (d.hold ? 30 : 40)) + (d.rest || 0)), 0) / 60); }
+function exRecord(d){ return {name:d.n, cardio:!!d.cardio, target:metaText(d), planned:d.s, sets:[], closed:false}; }
+
+let cfg = Object.assign({plan:'planilha', rope:'moderada'}, load(LS_CFG, {}));
+if (cfg.plan !== 'custom' && !PLANS[cfg.plan]) cfg.plan = 'planilha';
+if (cfg.rope !== 'off' && !ROPE[cfg.rope]) cfg.rope = 'moderada';
+function saveCfg(){ save(LS_CFG, cfg); }
+
+let ses = load(LS_SES, null);                  // treino em andamento (de qualquer dia)
+if (ses && (!ses.defs || !ses.ex || ses.ended)) ses = null;
+if (ses && ses.plan !== cfg.plan) { if (ses.started) { cfg.plan = ses.plan; saveCfg(); } else ses = null; }
+let viewDay = (ses && ses.started) ? ses.day : todayTab(getPlan(cfg.plan));
+let cur = null, tick = null, editW = null;
+
+function curSession(){ return (ses && ses.day === viewDay && ses.plan === cfg.plan) ? ses : null; }
+function newSession(){
+  const plan = getPlan(cfg.plan), w = dayWorkout(plan, viewDay);
+  if (!w || !w.ex.length) return null;
+  const defs = withRope(w);
+  return { id: Date.now(), plan: plan.id, planName: plan.name, day: viewDay, wid: w.id, cardio: !!w.cardio, title: workoutTitle(w),
+    defs, ex: defs.map(exRecord), started: null, ended: null, phase: null, runEx: null, activeEx: null };
+}
+function ensureSession(){ if (!curSession()) { ses = newSession(); save(LS_SES, ses); } return ses; }
+
+/* ===================== RECORDES E ÚLTIMA VEZ ===================== */
+function getRecs(){ return load(LS_REC, {}); }
+function setValue(d, x){
+  return {
+    load: (!d.bw && !d.cardio && !d.hold && (!d.time || d.load)) ? num(x.load) : null,
+    reps: (!d.time && !d.hold) ? num(x.reps) : null,
+    hold: (d.hold && x.end) ? Math.round((x.end - x.start) / 1000) : null
+  };
+}
+function bestOf(sets, d){
+  const b = {load:null, reps:null, hold:null};
+  sets.forEach(x => { if (!x.end) return; const v = setValue(d, x); ['load','reps','hold'].forEach(k => { if (v[k] != null && (b[k] == null || v[k] > b[k])) b[k] = v[k]; }); });
+  return b;
+}
+function maxOf(a, b){ return a == null ? b : (b == null ? a : Math.max(a, b)); }
+function lastTime(name){
+  const hist = load(LS_HIST, []);
+  for (const R of hist) {
+    const r = R.ex && R.ex.find(x => x.name === name && x.sets.some(s => s.end));
+    if (r) return {date: R.date, sets: r.sets.filter(s => s.end)};
+  }
+  return null;
+}
+function recText(d, rec){
+  if (!rec) return '';
+  if (d.hold) return rec.hold != null ? rec.hold + ' s' : '';
+  const p = [];
+  if (rec.load != null && !d.bw) p.push(fmtKg(rec.load));
+  if (rec.reps != null && !d.time) p.push(rec.reps + ' reps');
+  return p.join(' · ');
+}
+function lastText(d, h){
+  if (!h) return '';
+  const sets = h.sets;
+  if (d.hold) return sets.map(s => Math.round((s.end - s.start) / 1000) + ' s').join(', ');
+  if (d.time && !d.load) return '';
+  if (d.time && d.load) return sets.map(s => s.load ? fmtKg(num(s.load)) : '–').join(', ');
+  const loads = sets.map(s => num(s.load)), reps = sets.map(s => s.reps || '–');
+  if (loads[0] != null && loads.every(l => l === loads[0])) return `${fmtKg(loads[0])} × ${reps.join(', ')}`;
+  if (loads.some(l => l != null)) return sets.map(s => (num(s.load) != null ? fmtNum(num(s.load)) + ' kg × ' : '') + (s.reps || '–')).join(', ');
+  return reps.join(', ') + ' reps';
 }
 
-/* ===================== FOCO ===================== */
+/* ===================== NAVEGAÇÃO ===================== */
+const SCREENS = ['home','focus','report','hist','plans','editor','wedit','lib'];
+const RENDER = {};
+let stack = ['home'];
+function topScreen(){ return stack[stack.length - 1]; }
+function show(id){ SCREENS.forEach(s => $(s).classList.toggle('on', s === id)); }
+function go(id){
+  if (topScreen() !== id) stack.push(id);
+  show(id); if (RENDER[id]) RENDER[id]();
+  if (id === 'home') window.scrollTo(0, 0); else $(id).scrollTop = 0;
+}
+function back(){
+  if (topScreen() === 'focus' && ses && ses.phase !== 'run') { ses.activeEx = null; save(LS_SES, ses); cur = null; }
+  if (stack.length > 1) stack.pop();
+  const t = topScreen(); show(t); if (RENDER[t]) RENDER[t]();
+}
+function goHome(){ stack = ['home']; show('home'); renderHome(); window.scrollTo(0, 0); }
+document.addEventListener('click', e => { if (e.target.closest('[data-back]')) back(); });
+
+/* ===================== INÍCIO ===================== */
+function renderTabs(plan){
+  const wk = weekdayKey();
+  $('tabs').innerHTML = visibleTabs(plan).map(k => {
+    if (k === 'cardio') return `<button class="tab ${viewDay===k?'on':''}" data-k="cardio"><span>🔥</span><small>Corda</small></button>`;
+    const w = plan.workouts[plan.week[k]];
+    return `<button class="tab ${viewDay===k?'on':''} ${k===wk?'today':''}" data-k="${k}"><span>${DAY[k].s}</span><small>${w ? esc(w.short) : '—'}</small></button>`;
+  }).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { viewDay = b.dataset.k; renderHome(); });
+}
+function renderRope(w){
+  const el = $('rope');
+  if (!w || w.cardio) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = `<div class="rl">🔥 Corda no final do treino</div>
+    <div class="seg">${[['off','Sem'],['leve','Leve'],['moderada','Moderada'],['intensa','Intensa']].map(([k,l]) => `<button data-r="${k}" class="${cfg.rope===k?'on':''}">${l}</button>`).join('')}</div>
+    <div class="rd">${cfg.rope === 'off' ? 'Sem corda hoje.' : ROPE[cfg.rope].desc}</div>`;
+  el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => setRope(b.dataset.r));
+}
+function setRope(level){
+  cfg.rope = level; saveCfg();
+  const s = curSession();
+  if (s && !s.cardio) {
+    if (s.defs.some((d, i) => d.module && s.ex[i].sets.length)) {
+      alert('A corda deste treino já começou. A mudança vale a partir do próximo treino.');
+    } else {
+      const keep = s.defs.map((d, i) => d.module ? -1 : i).filter(i => i >= 0);
+      s.defs = keep.map(i => s.defs[i]); s.ex = keep.map(i => s.ex[i]);
+      if (ROPE[level]) ROPE[level].ex.forEach(id => { const d = E(id, {module:true}); s.defs.push(d); s.ex.push(exRecord(d)); });
+      if (s.phase !== 'run') s.activeEx = null;
+      save(LS_SES, s);
+    }
+  }
+  renderHome();
+}
+function renderHome(){
+  const plan = getPlan(cfg.plan);
+  if (!visibleTabs(plan).includes(viewDay)) viewDay = todayTab(plan);
+  $('planName').textContent = plan.name;
+  renderTabs(plan);
+  // "Meu treino" vazio pede para montar, mas a aba 🔥 de cardio funciona sempre
+  const empty = plan.id === 'custom' && !Object.keys(plan.workouts).length && viewDay !== 'cardio';
+  const w = empty ? null : dayWorkout(plan, viewDay), s = curSession();
+  const defs = s ? s.defs : (w ? withRope(w) : []);
+  if (empty) { $('dayTitle').textContent = 'Meu treino'; $('dayDesc').textContent = 'Você ainda não montou o seu treino.'; }
+  else if (!w) { $('dayTitle').textContent = `${dayLabel(viewDay)} · Descanso`; $('dayDesc').textContent = 'Dia livre. Caminhar de 30 a 40 min ou fazer o cardio com corda ajuda na barriga.'; }
+  else {
+    $('dayTitle').textContent = viewDay === 'cardio' ? 'Cardio com corda' : `${dayLabel(viewDay)} · ${workoutTitle(w)}`;
+    $('dayDesc').textContent = [w.note, `${defs.length} exercícios`, `≈ ${estMin(defs)} min`].filter(Boolean).join(' · ');
+  }
+  renderRope(w);
+  const recs = getRecs();
+  if (empty) $('list').innerHTML = `<button class="ex cta" id="ctaEdit">✏️ Montar meu treino</button>`;
+  else if (!w || !defs.length) $('list').innerHTML = `<button class="ex cta" id="ctaCardio">🔥 Fazer o cardio com corda (≈ 30 min)</button>`;
+  else $('list').innerHTML = defs.map((d, i) => {
+    const r = s ? s.ex[i] : null, done = r ? r.sets.filter(x => x.end).length : 0, fin = r && (r.closed || done >= d.s), rt = recText(d, recs[d.n]);
+    return `<button class="ex ${d.cardio?'cardio':''} ${fin?'done':''}" data-i="${i}">
+      <span class="ic">${d.ic || '💪'}</span>
+      <span class="info"><div class="nm">${esc(d.n)}</div><div class="meta">${d.s} × ${esc(metaText(d))} · descanso ${d.rest}s${rt ? ' · 🏆 ' + esc(rt) : ''}</div></span>
+      <span class="st">${fin ? '✓' : done + '/' + d.s}</span></button>`;
+  }).join('');
+  $('list').querySelectorAll('.ex[data-i]').forEach(b => b.onclick = () => openFocus(+b.dataset.i));
+  if ($('ctaEdit')) $('ctaEdit').onclick = () => go('editor');
+  if ($('ctaCardio')) $('ctaCardio').onclick = () => { viewDay = 'cardio'; renderHome(); };
+  renderSesInfo();
+}
+function renderSesInfo(){
+  const si = $('sesinfo');
+  if (!ses || !ses.started) { si.style.display = 'none'; return; }
+  si.style.display = 'block';
+  if (curSession()) { si.innerHTML = `Treino iniciado às <b>${hhmmss(ses.started)}</b> · <b id="sesClock">${mmss(Date.now() - ses.started)}</b>`; si.onclick = null; }
+  else {
+    si.innerHTML = `⏱️ Treino em andamento: <b>${esc(dayLabel(ses.day))} · ${esc(ses.title)}</b> (<span id="sesClock">${mmss(Date.now() - ses.started)}</span>) — toque para voltar`;
+    si.onclick = () => { if (ses.plan !== cfg.plan) { cfg.plan = ses.plan; saveCfg(); } viewDay = ses.day; renderHome(); };
+  }
+}
+
+/* ===================== EXERCÍCIO (FOCO) ===================== */
 function openFocus(i){
-  ensureSession(); cur = i; ses.activeEx = i; save(LS_SES, ses);
-  $('home').style.display = 'none'; $('focus').style.display = 'flex';
-  renderFocus(); startTick();
+  if (ses && ses.started && !curSession()) {
+    if (!confirm(`Há um treino em andamento (${dayLabel(ses.day)} · ${ses.title}). Começar este descarta aquele. Continuar?`)) return;
+    ses = null; save(LS_SES, null);
+  }
+  ensureSession(); if (!ses || !ses.defs[i]) return;
+  cur = i; ses.activeEx = i; save(LS_SES, ses);
+  go('focus');
 }
-function closeFocus(){
-  $('focus').style.display = 'none'; $('home').style.display = 'block';
-  if (ses && ses.phase !== 'run') { ses.activeEx = null; save(LS_SES, ses); }
-  cur = null; renderHome(); startTick();
+function setMode(m){ const f = $('focus'); f.classList.remove('run', 'rest', 'over'); if (m) f.classList.add(m); }
+function lastSetEnd(){ let m = null; ses.ex.forEach(r => r.sets.forEach(s => { if (s.end && (!m || s.end > m)) m = s.end; })); return m; }
+function nextIndex(i){
+  for (let k = 1; k <= ses.defs.length; k++) { const j = (i + k) % ses.defs.length, r = ses.ex[j]; if (!r.closed && r.sets.filter(x => x.end).length < ses.defs[j].s) return j; }
+  return null;
 }
-function lastSetEnd(){ // fim da última série de qualquer exercício
-  let m = null; ses.ex.forEach(r => r.sets.forEach(s => { if (s.end && (!m || s.end > m)) m = s.end; })); return m;
-}
+function showReps(d){ return !d.time && !d.hold; }
+function showLoad(d){ return !d.bw && !d.cardio && !d.hold && (!d.time || !!d.load); }
 function renderFocus(){
-  const e = dayObj(ses.day).ex[cur], r = ses.ex[cur];
+  if (!ses || cur == null || !ses.defs[cur]) { if (topScreen() === 'focus') back(); return; }
+  const d = ses.defs[cur], r = ses.ex[cur];
   const running = ses.phase === 'run' && ses.runEx === cur;
   // só contam as séries já encerradas; a série em andamento não conta como feita
-  const done = r.sets.filter(x => x.end).length, finished = !running && (r.closed || done >= e.s);
-  const lastHere = r.sets[r.sets.length-1];
+  const done = r.sets.filter(x => x.end).length, finished = !running && (r.closed || done >= d.s);
+  const lastHere = r.sets[r.sets.length - 1];
   const resting = !running && !finished && lastHere && lastHere.end && !ses.phase;
-  const f = $('focus');
-  f.className = running ? 'run' : (resting ? 'rest' : '');
-  $('fName').textContent = e.n;
-  $('fTarget').textContent = `Meta: ${e.t}` + (e.rest ? ` · descanso ${e.rest}s` : '');
-  $('fTip').textContent = e.tip || '';
-  $('fDots').innerHTML = Array.from({length:e.s}, (_,k) => `<i class="${k<done?'d':(running&&k===done?'r':'')}"></i>`).join('');
-  $('fInputs').style.display = 'none';
+  setMode(running ? 'run' : (resting ? 'rest' : ''));
+  $('fName').textContent = d.n;
+  $('fTarget').textContent = `Meta: ${metaText(d)}` + (d.rest ? ` · descanso ${d.rest}s` : '');
+  const lt = lastText(d, lastTime(d.n)), h = lastTime(d.n), rt = recText(d, getRecs()[d.n]);
+  $('fLast').innerHTML = [lt ? `Última vez (${new Date(h.date).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})}): ${esc(lt)}` : '', rt ? `🏆 Recorde: ${esc(rt)}` : ''].filter(Boolean).join('<br>');
+  $('fTip').textContent = d.tip || '';
+  $('fDots').innerHTML = Array.from({length:d.s}, (_, k) => `<i class="${k < done ? 'd' : (running && k === done ? 'r' : '')}"></i>`).join('');
+  $('fPR').textContent = (ses.pr && ses.pr.i === cur) ? ses.pr.text : '';
+  $('lbReps').style.display = showReps(d) ? '' : 'none';
+  $('lbLoad').style.display = showLoad(d) ? '' : 'none';
+  $('fInputs').style.display = running && (showReps(d) || showLoad(d)) ? 'flex' : 'none';
   const btn = $('fBtns');
   if (finished) {
     $('fState').textContent = 'EXERCÍCIO CONCLUÍDO';
     $('fSet').textContent = `${done} série(s) feitas`;
     const nxt = nextIndex(cur);
-    btn.innerHTML = (nxt != null ? `<button class="primary" id="bNextEx">Próximo: ${esc(dayObj(ses.day).ex[nxt].n)}</button>` : '') +
-      `<button class="bsec" id="bList">Voltar à lista</button>`;
-    if (nxt != null) $('bNextEx').onclick = () => { cur = nxt; ses.activeEx = nxt; save(LS_SES, ses); renderFocus(); };
-    $('bList').onclick = closeFocus;
+    btn.innerHTML = (nxt != null ? `<button class="primary" id="bNextEx">Próximo: ${esc(ses.defs[nxt].n)}</button>` : '') + `<button class="bsec" id="bList">Voltar à lista</button>`;
+    if (nxt != null) $('bNextEx').onclick = () => { cur = nxt; ses.activeEx = nxt; ses.pr = null; save(LS_SES, ses); renderFocus(); };
+    $('bList').onclick = back;
   } else if (running) {
-    $('fState').textContent = 'EM EXECUÇÃO';
-    $('fSet').textContent = `Série ${done+1} de ${e.s}`;
-    $('fInputs').style.display = e.time ? 'none' : 'flex';
+    $('fState').textContent = d.hold ? 'SEGURANDO' : 'EM EXECUÇÃO';
+    $('fSet').textContent = `Série ${done + 1} de ${d.s}`;
     btn.innerHTML = `<button class="bend" id="bEnd">ENCERRAR SÉRIE</button>`;
     $('bEnd').onclick = endSet;
   } else {
     $('fState').textContent = resting ? 'DESCANSO' : 'PRONTO';
-    $('fSet').textContent = `Série ${done+1} de ${e.s}`;
-    btn.innerHTML = `<button class="${resting?'bnext':'bstart'}" id="bStart">${done ? 'INICIAR PRÓXIMA SÉRIE' : 'INICIAR SÉRIE'}</button>`;
+    $('fSet').textContent = `Série ${done + 1} de ${d.s}`;
+    btn.innerHTML = `<button class="${resting ? 'bnext' : 'bstart'}" id="bStart">${done ? 'INICIAR PRÓXIMA SÉRIE' : 'INICIAR SÉRIE'}</button>`;
     $('bStart').onclick = startSet;
   }
   $('fSkipEx').style.visibility = finished ? 'hidden' : 'visible';
   $('fBack').style.visibility = running ? 'hidden' : 'visible';
   updateClock();
 }
-function nextIndex(i){
-  const exs = dayObj(ses.day).ex;
-  for (let k = 1; k <= exs.length; k++) { const j = (i + k) % exs.length, r = ses.ex[j]; if (!r.closed && r.sets.filter(x => x.end).length < exs[j].s) return j; }
-  return null;
-}
 function startSet(){
   if (ses.phase === 'run') return;
-  const now = Date.now();
+  const now = Date.now(), d = ses.defs[cur], r = ses.ex[cur];
   if (!ses.started) ses.started = now;
-  const r = ses.ex[cur], prev = lastSetEnd();
+  const prev = lastSetEnd(), done = r.sets.filter(x => x.end).length;
   r.sets.push({ start: now, end: null, rest: prev ? now - prev : null, reps: '', load: '' });
-  ses.phase = 'run'; ses.runEx = cur; ses.alerted = false;
-  save(LS_SES, ses); vibrate(80); renderFocus();
-  const last = r.sets.length > 1 ? r.sets[r.sets.length-2] : null;
-  $('inReps').value = last ? last.reps : ''; $('inLoad').value = last ? last.load : '';
+  ses.phase = 'run'; ses.runEx = cur; ses.alerted = false; ses.pr = null;
+  save(LS_SES, ses); vibrate(80);
+  // sugestão de valores: a série anterior de hoje ou a mesma série da última vez
+  let pre = r.sets.length > 1 ? r.sets[r.sets.length - 2] : null;
+  if (!pre) { const h = lastTime(d.n); if (h) pre = h.sets[Math.min(done, h.sets.length - 1)]; }
+  renderFocus();
+  $('inReps').value = pre && pre.reps ? pre.reps : '';
+  $('inLoad').value = pre && pre.load ? pre.load : '';
 }
 function endSet(){
-  const r = ses.ex[cur], s = r.sets[r.sets.length-1], e = dayObj(ses.day).ex[cur];
+  const d = ses.defs[cur], r = ses.ex[cur], s = r.sets[r.sets.length - 1];
   s.end = Date.now();
-  if (!e.time) { s.reps = $('inReps').value.trim(); s.load = $('inLoad').value.trim(); }
+  if (showReps(d)) s.reps = $('inReps').value.trim();
+  if (showLoad(d)) s.load = $('inLoad').value.trim();
+  // recorde? só conta se já existia um recorde salvo para comparar
+  const rec = getRecs()[d.n] || {}, before = bestOf(r.sets.slice(0, -1), d), v = setValue(d, s);
+  ses.pr = null;
+  if (v.load != null && rec.load != null && v.load > maxOf(rec.load, before.load)) { s.pr = 'carga'; ses.pr = {i:cur, text:`🏆 Novo recorde de carga: ${fmtKg(v.load)}`}; }
+  else if (d.bw && v.reps != null && rec.reps != null && v.reps > maxOf(rec.reps, before.reps)) { s.pr = 'reps'; ses.pr = {i:cur, text:`🏆 Novo recorde: ${v.reps} repetições`}; }
+  else if (v.hold != null && rec.hold != null && v.hold > maxOf(rec.hold, before.hold)) { s.pr = 'tempo'; ses.pr = {i:cur, text:`🏆 Novo recorde: ${v.hold} s`}; }
   ses.phase = null; ses.runEx = null; ses.alerted = false;
-  save(LS_SES, ses); vibrate(80); renderFocus();
+  save(LS_SES, ses); vibrate(ses.pr ? 300 : 80); renderFocus();
 }
 function updateClock(){
-  if (!ses || cur == null) return;
-  const e = dayObj(ses.day).ex[cur], r = ses.ex[cur], now = Date.now();
-  const s = r.sets[r.sets.length-1], f = $('focus');
+  if (!ses || cur == null || topScreen() !== 'focus' || !ses.defs[cur]) return;
+  const d = ses.defs[cur], r = ses.ex[cur], now = Date.now();
+  const s = r.sets[r.sets.length - 1], f = $('focus');
   if (ses.phase === 'run' && ses.runEx === cur) {
     const el = now - s.start;
-    if (e.time) {
-      const left = e.time*1000 - el;
+    if (d.time) {
+      const left = d.time * 1000 - el;
       $('fBig').textContent = left > 0 ? mmss(left) : '+' + mmss(-left);
       $('fSub').textContent = left > 0 ? `Tempo da série · iniciou ${hhmmss(s.start)}` : 'Tempo cumprido! Encerre a série.';
       if (left <= 0 && !ses.alerted) { ses.alerted = true; save(LS_SES, ses); alertUser(); }
     } else {
       $('fBig').textContent = mmss(el);
-      $('fSub').textContent = `Iniciou às ${hhmmss(s.start)}`;
+      $('fSub').textContent = d.hold ? `Segurando desde ${hhmmss(s.start)}` : `Iniciou às ${hhmmss(s.start)}`;
     }
   } else if (f.classList.contains('rest') || f.classList.contains('over')) {
-    const el = now - s.end, left = e.rest*1000 - el;
-    if (left > 0) { f.className = 'rest'; $('fBig').textContent = mmss(left); $('fSub').textContent = `Descansando · ${mmss(el)} desde o fim da série`; }
+    const el = now - s.end, left = (d.rest || 0) * 1000 - el;
+    if (left > 0) { setMode('rest'); $('fBig').textContent = mmss(left); $('fSub').textContent = `Descansando · ${mmss(el)} desde o fim da série`; }
     else {
-      f.className = 'over'; $('fBig').textContent = '+' + mmss(-left); $('fSub').textContent = 'Descanso cumprido! Bora para a próxima.';
+      setMode('over'); $('fBig').textContent = '+' + mmss(-left); $('fSub').textContent = 'Descanso cumprido! Bora para a próxima.';
       if (!s.restAlert) { s.restAlert = true; save(LS_SES, ses); alertUser(); }
     }
-  } else if (r.closed || r.sets.length >= e.s) {
-    const tot = r.sets.reduce((a,x) => a + ((x.end||now) - x.start), 0);
+  } else if (r.closed || r.sets.filter(x => x.end).length >= d.s) {
+    const tot = r.sets.reduce((a, x) => a + ((x.end || now) - x.start), 0);
     $('fBig').textContent = mmss(tot); $('fSub').textContent = 'Tempo total em execução neste exercício';
   } else {
-    $('fBig').textContent = e.time ? mmss(e.time*1000) : '00:00';
-    $('fSub').textContent = e.time ? 'Tempo de cada série' : 'Toque em iniciar quando começar';
+    $('fBig').textContent = d.time ? mmss(d.time * 1000) : '00:00';
+    $('fSub').textContent = d.time ? 'Tempo de cada série' : (d.hold ? 'Toque em iniciar quando pendurar' : 'Toque em iniciar quando começar');
   }
 }
 function startTick(){
   clearInterval(tick);
   tick = setInterval(() => {
-    if (cur != null) updateClock();
-    const sc = $('sesClock'); if (sc && ses && ses.started) sc.textContent = mmss(Date.now()-ses.started);
+    if (topScreen() === 'focus') updateClock();
+    const sc = $('sesClock'); if (sc && ses && ses.started) sc.textContent = mmss(Date.now() - ses.started);
   }, 250);
 }
 
 /* ===================== RELATÓRIO ===================== */
 function buildReport(s){
-  const d = dayObj(s.day); let active = 0, rest = 0, rope = 0, nsets = 0, first = null, last = null;
-  s.ex.forEach(r => r.sets.forEach(x => {
-    if (!x.end) return;
-    nsets++; const dur = x.end - x.start; active += dur; if (r.cardio) rope += dur;
-    if (x.rest) rest += x.rest;
-    if (!first || x.start < first) first = x.start; if (!last || x.end > last) last = x.end;
-  }));
+  let active = 0, rest = 0, rope = 0, nsets = 0, first = null, last = null; const prs = [];
+  s.ex.forEach((r, i) => {
+    const d = s.defs[i] || {};
+    r.sets.forEach(x => {
+      if (!x.end) return;
+      nsets++; const dur = x.end - x.start; active += dur; if (r.cardio) rope += dur;
+      if (x.rest) rest += x.rest;
+      if (!first || x.start < first) first = x.start; if (!last || x.end > last) last = x.end;
+    });
+    const pr = r.sets.filter(x => x.pr && x.end);
+    if (pr.length) {
+      const b = bestOf(pr, d), kind = pr[pr.length - 1].pr;
+      prs.push({name: r.name, text: kind === 'carga' ? fmtKg(b.load) : (kind === 'tempo' ? b.hold + ' s' : b.reps + ' reps')});
+    }
+  });
   const total = first ? last - first : 0;
-  const kcal = Math.round(ROPE_MET * BODY_KG * (rope/3600000));
-  return { id:s.id, day:s.day, title:d.title, date:first || s.id, first, last, total, active, rest, rope, kcal, nsets, ex:s.ex };
+  const kcal = Math.round(ROPE_MET * BODY_KG * (rope / 3600000));
+  return { id:s.id, plan:s.plan, planName:s.planName, day:s.day, dayName:dayLabel(s.day), title:s.title, date:first || s.id,
+    first, last, total, active, rest, rope, kcal, nsets, prs, ex:s.ex };
 }
 function reportHTML(R){
   const dt = new Date(R.date);
-  let h = `<h2>${esc(R.title)}</h2><div style="color:var(--mut);font-size:14px">${dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})}` +
+  let h = `<h2>${esc(R.title)}</h2>
+    <div class="mut" style="font-size:14px">${[R.dayName, R.planName].filter(Boolean).map(esc).join(' · ')}</div>
+    <div class="mut" style="font-size:14px">${dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})}` +
     (R.first ? ` · ${hhmmss(R.first)} às ${hhmmss(R.last)}` : '') + `</div>
     <div class="kpis">
       <div class="kpi"><div class="v">${mmss(R.total)}</div><div class="l">Duração total</div></div>
@@ -443,28 +821,31 @@ function reportHTML(R){
       <div class="kpi"><div class="v">${mmss(R.rope)}</div><div class="l">Cardio (corda e afins)</div></div>
       <div class="kpi"><div class="v">~${R.kcal}</div><div class="l">kcal no cardio (estimativa)</div></div>
     </div>`;
+  if (R.prs && R.prs.length) h += `<div class="rex prs"><h3>🏆 Recordes batidos</h3>${R.prs.map(p => `<div>${esc(p.name)}: <b>${esc(p.text)}</b></div>`).join('')}</div>`;
   R.ex.forEach(r => {
     const sets = r.sets.filter(x => x.end);
     h += `<div class="rex"><h3>${esc(r.name)} <span style="color:var(--mut);font-weight:500;font-size:13px">· ${sets.length}/${r.planned} séries</span></h3>`;
     if (!sets.length) { h += `<div class="empty">Não realizado</div></div>`; return; }
     h += `<table><tr><th>#</th><th>Início</th><th>Fim</th><th>Duração</th><th>Reps/kg</th><th>Desc.</th></tr>` +
-      sets.map((x,k) => `<tr><td>${k+1}</td><td>${hhmmss(x.start)}</td><td>${hhmmss(x.end)}</td><td>${mmss(x.end-x.start)}</td><td>${esc(x.reps||'–')}${x.load?' / '+esc(x.load)+'kg':''}</td><td>${x.rest!=null?mmss(x.rest):'–'}</td></tr>`).join('') +
+      sets.map((x, k) => `<tr><td>${k+1}</td><td>${hhmmss(x.start)}</td><td>${hhmmss(x.end)}</td><td>${mmss(x.end - x.start)}</td><td>${x.pr ? '🏆 ' : ''}${esc(x.reps || '–')}${x.load ? ' / ' + esc(x.load) + 'kg' : ''}</td><td>${x.rest != null ? mmss(x.rest) : '–'}</td></tr>`).join('') +
       `</table></div>`;
   });
-  h += `<p class="note">Descanso = tempo entre o fim de uma série e o início da seguinte. Calorias da corda estimadas para ${BODY_KG} kg (MET ${ROPE_MET}); é só uma referência.</p>`;
+  h += `<p class="note">Descanso = tempo entre o fim de uma série e o início da seguinte. Calorias do cardio estimadas para ${BODY_KG} kg (MET ${ROPE_MET}); é só uma referência.</p>`;
   return h;
 }
 function reportText(R){
   const dt = new Date(R.date);
-  let t = `🏋️ ${R.title}\n${dt.toLocaleDateString('pt-BR')}` + (R.first ? ` · ${hhmmss(R.first)}–${hhmmss(R.last)}` : '') +
+  let t = `🏋️ ${R.title}\n${[R.dayName, dt.toLocaleDateString('pt-BR')].filter(Boolean).join(' · ')}` + (R.first ? ` · ${hhmmss(R.first)}–${hhmmss(R.last)}` : '') +
     `\n\nDuração total: ${mmss(R.total)}\nEm execução: ${mmss(R.active)}\nDescanso: ${mmss(R.rest)}\nSéries: ${R.nsets}\nCardio: ${mmss(R.rope)} (~${R.kcal} kcal)\n`;
+  if (R.prs && R.prs.length) t += `\n🏆 Recordes: ${R.prs.map(p => `${p.name} (${p.text})`).join('; ')}\n`;
   R.ex.forEach(r => {
-    const sets = r.sets.filter(x => x.end);
+    const sets = r.sets.filter(x => x.end); if (!sets.length) return;
     t += `\n• ${r.name} (${sets.length}/${r.planned})`;
-    sets.forEach((x,k) => { t += `\n   ${k+1}) ${hhmmss(x.start)}–${hhmmss(x.end)} · ${mmss(x.end-x.start)}` + (x.reps ? ` · ${x.reps} reps` : '') + (x.load ? ` · ${x.load} kg` : ''); });
+    sets.forEach((x, k) => { t += `\n   ${k+1}) ${hhmmss(x.start)}–${hhmmss(x.end)} · ${mmss(x.end - x.start)}` + (x.reps ? ` · ${x.reps} reps` : '') + (x.load ? ` · ${x.load} kg` : '') + (x.pr ? ' 🏆' : ''); });
   });
   return t;
 }
+
 /* ===================== IMAGEM PARA O INSTAGRAM ===================== */
 let igFormat = 'story';
 function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
@@ -473,22 +854,21 @@ function drawShareImage(R, fmt){
   const W = 1080, H = fmt === 'feed' ? 1350 : 1920, story = fmt !== 'feed';
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   const F = 'system-ui,-apple-system,Roboto,"Segoe UI",sans-serif';
-  // fundo
   const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0d1b2a'); g.addColorStop(.55, '#13283b'); g.addColorStop(1, '#3a0f14');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = 'rgba(198,40,40,.18)'; c.beginPath(); c.arc(W-80, 120, 260, 0, Math.PI*2); c.fill();
   c.fillStyle = 'rgba(46,125,50,.16)'; c.beginPath(); c.arc(60, H-160, 300, 0, Math.PI*2); c.fill();
   const M = 72; let y = story ? 190 : 110;
-  // cabeçalho
   c.fillStyle = '#ef5350'; c.font = `800 34px ${F}`; c.fillText('TREINO CONCLUÍDO 💪', M, y);
-  y += 70; c.fillStyle = '#fff'; c.font = `800 60px ${F}`; c.fillText(fitText(c, R.title, W-2*M), M, y);
+  // título: diminui a fonte (até 40px) para caber antes de cortar
+  let ts = 60; c.font = `800 ${ts}px ${F}`;
+  while (ts > 40 && c.measureText(R.title).width > W-2*M) { ts -= 2; c.font = `800 ${ts}px ${F}`; }
+  y += 70; c.fillStyle = '#fff'; c.fillText(fitText(c, R.title, W-2*M), M, y);
   y += 50; c.fillStyle = '#a9b8c6'; c.font = `500 32px ${F}`;
   const dt = new Date(R.date);
-  c.fillText(dt.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'}) + (R.first ? ` · ${hhmmss(R.first).slice(0,5)}–${hhmmss(R.last).slice(0,5)}` : ''), M, y);
-  // tempo total
+  c.fillText(fitText(c, dt.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'}) + (R.first ? ` · ${hhmmss(R.first).slice(0,5)}–${hhmmss(R.last).slice(0,5)}` : ''), W-2*M), M, y);
   y += story ? 200 : 160; c.fillStyle = '#fff'; c.font = `900 ${story?190:160}px ${F}`; c.fillText(mmss(R.total), M - 6, y);
   y += 52; c.fillStyle = '#a9b8c6'; c.font = `600 34px ${F}`; c.fillText('TEMPO DE TREINO', M, y);
-  // indicadores
   y += story ? 60 : 44;
   const kp = [['Execução', mmss(R.active)], ['Descanso', mmss(R.rest)], ['Séries', String(R.nsets)], ['Cardio', mmss(R.rope)]];
   const kw = (W - 2*M - 3*18) / 4, kh = 130;
@@ -498,27 +878,26 @@ function drawShareImage(R, fmt){
     c.fillStyle = '#a9b8c6'; c.font = `600 24px ${F}`; c.fillText(k[0].toUpperCase(), x+20, y+104);
   });
   y += kh + (story ? 70 : 50);
-  // exercícios
   c.fillStyle = '#fff'; c.font = `800 36px ${F}`; c.fillText('EXERCÍCIOS', M, y); y += 26;
   const done = R.ex.filter(r => r.sets.some(x => x.end));
   const footer = story ? 150 : 110, avail = H - footer - y;
   const rowH = Math.min(story ? 96 : 76, Math.floor(avail / Math.max(done.length, 1)));
-  const fs = Math.max(24, Math.min(34, rowH - 40));
+  const fs = Math.max(20, Math.min(34, rowH - 40));
   done.forEach((r, i) => {
-    const sets = r.sets.filter(x => x.end), tm = sets.reduce((a,x) => a + x.end - x.start, 0);
+    const sets = r.sets.filter(x => x.end), tm = sets.reduce((a,x) => a + x.end - x.start, 0), pr = sets.some(x => x.pr);
     const ry = y + i*rowH;
     rr(c, M, ry + 8, W-2*M, rowH-12, 18); c.fillStyle = r.cardio ? 'rgba(249,168,37,.14)' : 'rgba(255,255,255,.06)'; c.fill();
     const cy = ry + 8 + (rowH-12)/2 + fs*0.35;
-    c.fillStyle = r.cardio ? '#ffca28' : '#66bb6a'; c.font = `800 ${fs}px ${F}`; c.fillText('✓', M + 22, cy);
+    c.fillStyle = r.cardio ? '#ffca28' : '#66bb6a'; c.font = `800 ${fs}px ${F}`; c.fillText(pr ? '🏆' : '✓', M + 22, cy);
     const right = `${sets.length}x · ${mmss(tm)}`;
     c.font = `700 ${fs}px ${F}`; const rw = c.measureText(right).width;
-    c.fillStyle = '#fff'; c.font = `700 ${fs}px ${F}`; c.fillText(fitText(c, r.name, W - 2*M - rw - 110), M + 70, cy);
-    c.fillStyle = '#cfd8e0'; c.font = `700 ${fs}px ${F}`; c.textAlign = 'right'; c.fillText(right, W - M - 22, cy); c.textAlign = 'left';
+    c.fillStyle = '#fff'; c.fillText(fitText(c, r.name, W - 2*M - rw - 110), M + 70, cy);
+    c.fillStyle = '#cfd8e0'; c.textAlign = 'right'; c.fillText(right, W - M - 22, cy); c.textAlign = 'left';
   });
   if (!done.length) { c.fillStyle = '#a9b8c6'; c.font = `500 32px ${F}`; c.fillText('Nenhum exercício registrado', M, y + 60); }
-  // rodapé
   c.fillStyle = '#a9b8c6'; c.font = `600 30px ${F}`;
-  c.fillText(R.kcal ? `🔥 ~${R.kcal} kcal no cardio` : '#TreinoEmCasa', M, H - (story ? 90 : 60));
+  const left = [R.prs && R.prs.length ? `🏆 ${R.prs.length} recorde${R.prs.length > 1 ? 's' : ''}` : '', R.kcal ? `🔥 ~${R.kcal} kcal` : ''].filter(Boolean).join(' · ') || '#TreinoEmCasa';
+  c.fillText(left, M, H - (story ? 90 : 60));
   c.textAlign = 'right'; c.fillText('Treino em Casa', W - M, H - (story ? 90 : 60)); c.textAlign = 'left';
   return cv.toDataURL('image/png');
 }
@@ -568,39 +947,194 @@ function showReport(R){
   shownReport = R; $('rBody').innerHTML = reportHTML(R).replace('<div class="kpis">', igBlock() + '<div class="kpis">');
   document.querySelectorAll('.fmt').forEach(b => b.onclick = () => { igFormat = b.dataset.f; renderIg(); });
   $('igSave').onclick = igSave; $('igShare').onclick = igShare;
-  $('home').style.display = 'none'; $('report').style.display = 'flex'; $('report').scrollTop = 0;
+  go('report');
   renderIg();
 }
 function finishWorkout(){
-  if (!ses || ses.day !== viewDay || !ses.started) { alert('Nenhuma série registrada ainda neste dia.'); return; }
+  if (!ses || !ses.started) { alert('Nenhuma série registrada ainda.'); return; }
   if (ses.phase === 'run') { alert('Encerre a série em andamento antes de finalizar.'); return; }
-  if (!confirm('Finalizar o treino e gerar o relatório?')) return;
+  if (!confirm(`Finalizar o treino (${ses.title}) e gerar o relatório?`)) return;
   ses.ended = Date.now();
+  // atualiza os recordes de cada exercício (como as colunas de recorde da planilha)
+  const recs = getRecs();
+  ses.defs.forEach((d, i) => {
+    const b = bestOf(ses.ex[i].sets, d);
+    if (b.load == null && b.reps == null && b.hold == null) return;
+    const rc = recs[d.n] || {};
+    ['load','reps','hold'].forEach(k => { if (b[k] != null && (rc[k] == null || b[k] > rc[k])) rc[k] = b[k]; });
+    rc.date = Date.now(); recs[d.n] = rc;
+  });
+  save(LS_REC, recs);
   const R = buildReport(ses), hist = load(LS_HIST, []);
-  hist.unshift(R); save(LS_HIST, hist.slice(0, 60));
+  hist.unshift(R); save(LS_HIST, hist.slice(0, 200));
   ses = null; save(LS_SES, null);
+  stack = ['home']; renderHome();
   showReport(R);
 }
-function showHistory(){
+function renderHist(){
   const hist = load(LS_HIST, []);
-  let h = `<h2>Histórico</h2>`;
-  if (!hist.length) h += `<div class="empty">Nenhum treino finalizado ainda.</div>`;
-  h += `<div class="hist">` + hist.map((R,i) => `<button data-i="${i}"><b>${esc(R.title)}</b><br><span style="color:var(--mut);font-size:13px">${new Date(R.date).toLocaleDateString('pt-BR')} · ${mmss(R.total)} · ${R.nsets} séries · cardio ${mmss(R.rope)}</span></button>`).join('') + `</div>`;
-  shownReport = null; $('rBody').innerHTML = h;
-  $('home').style.display = 'none'; $('report').style.display = 'flex';
-  $('rBody').querySelectorAll('.hist button').forEach(b => b.onclick = () => showReport(hist[+b.dataset.i]));
+  $('hBody').innerHTML = `<h2>Histórico</h2>` + (hist.length ? '' : `<div class="empty">Nenhum treino finalizado ainda.</div>`) +
+    `<div class="hist">` + hist.map((R, i) => `<button data-h="${i}"><b>${esc(R.title)}</b><br><span class="mut" style="font-size:13px">${new Date(R.date).toLocaleDateString('pt-BR')}${R.dayName ? ' · ' + esc(R.dayName) : ''} · ${mmss(R.total)} · ${R.nsets} séries${R.rope ? ' · cardio ' + mmss(R.rope) : ''}${R.prs && R.prs.length ? ' · 🏆 ' + R.prs.length : ''}</span></button>`).join('') + `</div>`;
+  $('hBody').querySelectorAll('[data-h]').forEach(b => b.onclick = () => showReport(hist[+b.dataset.h]));
 }
 
+/* ===================== PLANOS ===================== */
+function weekSummary(p){ return DAYS.filter(d => p.week[d.k] && p.workouts[p.week[d.k]]).map(d => `${d.s} ${p.workouts[p.week[d.k]].short}`).join(' · ') || 'Nenhum dia definido'; }
+function renderPlans(){
+  const items = [PLANS.planilha, PLANS.supinf, getCustom()];
+  $('pBody').innerHTML = `<h2>Escolha o plano</h2><div class="mut" style="font-size:14px">Dá para trocar quando quiser. O histórico e os recordes continuam.</div>` + items.map(p => {
+    const on = cfg.plan === p.id, ws = Object.keys(p.workouts).map(id => p.workouts[id]);
+    const about = p.id === 'custom' ? 'Monte do seu jeito, com exercícios que dá para fazer em casa com o que você tem.' : p.about;
+    return `<div class="pcard ${on ? 'on' : ''}">
+      <div class="ph"><b>${esc(p.name)}</b>${on ? '<span class="badge">Em uso</span>' : ''}</div>
+      <p class="mut">${esc(about)}</p>
+      ${ws.length ? `<div class="wk">${esc(weekSummary(p))}</div><ul class="wl">${ws.map(w => `<li>${w.short.length <= 2 ? `<b>${esc(w.short)}</b> ` : ''}${esc(w.name || 'Treino ' + w.short)} <span class="mut">· ${w.ex.length} exercícios</span></li>`).join('')}</ul>` : `<p class="mut">Você ainda não montou nenhum treino.</p>`}
+      ${p.notes ? `<details><summary>Orientações</summary><ul>${p.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}
+      <div class="pbtns">${p.id === 'custom' ? `<button class="ghost" data-edit>${ws.length ? 'Editar' : 'Montar meu treino'}</button>` : ''}${on ? '' : `<button class="primary" data-use="${p.id}" ${p.id === 'custom' && !ws.length ? 'disabled' : ''}>Usar este plano</button>`}</div>
+    </div>`;
+  }).join('');
+  $('pBody').querySelectorAll('[data-use]').forEach(b => b.onclick = () => { if (usePlan(b.dataset.use)) goHome(); });
+  $('pBody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => go('editor'));
+}
+function usePlan(id){
+  if (id === 'custom') {
+    const c = getCustom();
+    if (!Object.keys(c.workouts).length) { alert('Monte pelo menos um treino primeiro.'); return false; }
+    if (!DAYS.some(d => c.week[d.k] && c.workouts[c.week[d.k]])) { alert('Escolha em quais dias da semana fazer cada treino (seção Semana).'); return false; }
+  }
+  if (ses && ses.started && ses.plan !== id) {
+    if (!confirm('Há um treino em andamento. Trocar de plano descarta esse treino. Continuar?')) return false;
+  }
+  if (ses && ses.plan !== id) { ses = null; save(LS_SES, null); }
+  cfg.plan = id; saveCfg(); viewDay = todayTab(getPlan(id));
+  return true;
+}
+
+/* ===================== MEU TREINO (EDITOR) ===================== */
+const RESTS = [0, 20, 30, 45, 60, 75, 90, 120, 150, 180];
+function nextLetter(c){ for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') if (!c.workouts[ch]) return ch; return null; }
+function renderEditor(){
+  const c = getCustom(), ids = Object.keys(c.workouts);
+  $('eBody').innerHTML = `<h2>Meu treino</h2>
+    <div class="mut" style="font-size:14px">Monte os seus treinos com exercícios de casa e escolha em que dia fazer cada um.</div>
+    <div class="sec">Começar de um modelo</div>
+    <div class="row2"><button class="ghost" data-copy="planilha">Copiar a planilha ABC</button><button class="ghost" data-copy="supinf">Copiar Sup/Inf</button></div>
+    <div class="sec">Treinos</div>
+    ${ids.map(id => { const w = c.workouts[id]; return `<button class="wrow" data-w="${id}"><span class="lt">${esc(w.short)}</span><span class="info"><b>${esc(w.name || 'Treino ' + w.short)}</b><br><span class="mut" style="font-size:13px">${w.ex.length} exercícios${w.ex.length ? ' · ≈ ' + estMin(w.ex) + ' min' : ''}</span></span><span>›</span></button>`; }).join('') || '<p class="mut">Nenhum treino ainda. Crie um ou copie um modelo.</p>'}
+    <button class="ghost wide" id="addW">+ Novo treino</button>
+    <div class="sec">Semana</div>
+    <div class="week">${DAYS.map(d => `<label class="wd"><span>${d.l}</span><select data-day="${d.k}"><option value="">Descanso</option>${ids.map(id => `<option value="${id}" ${c.week[d.k] === id ? 'selected' : ''}>${esc(c.workouts[id].short)} — ${esc(c.workouts[id].name || 'Treino ' + c.workouts[id].short)}</option>`).join('')}</select></label>`).join('')}</div>`;
+  $('eUse').textContent = cfg.plan === 'custom' ? 'Pronto' : 'Usar meu treino';
+  $('eUse').disabled = cfg.plan !== 'custom' && !ids.length;   // em uso, "Pronto" sempre volta ao início
+}
+$('eBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.copy) {
+    const c = getCustom();
+    if (Object.keys(c.workouts).length && !confirm('Isso substitui o seu treino atual pelo modelo. Continuar?')) return;
+    const p = PLANS[b.dataset.copy], nc = {week:Object.assign({}, p.week), workouts:{}};
+    Object.keys(p.workouts).forEach(id => { const w = p.workouts[id]; nc.workouts[id] = {short:w.short, name:w.name, cardio:!!w.cardio, note:w.note || '', ex:w.ex.map(d => Object.assign({}, d))}; });
+    saveCustom(nc); renderEditor(); toast('Modelo copiado. Agora é só ajustar.');
+  } else if (b.dataset.w) { editW = b.dataset.w; go('wedit'); }
+  else if (b.id === 'addW') {
+    const c = getCustom(), id = nextLetter(c); if (!id) return;
+    c.workouts[id] = {short:id, name:'', ex:[]};
+    const free = ['seg','ter','qua','qui','sex'].find(k => !c.week[k] || !c.workouts[c.week[k]]);
+    if (free) c.week[free] = id;   // já coloca o treino novo no primeiro dia livre da semana
+    saveCustom(c); editW = id; go('wedit');
+  }
+});
+$('eBody').addEventListener('change', e => {
+  const s = e.target.closest('select[data-day]'); if (!s) return;
+  const c = getCustom(); if (s.value) c.week[s.dataset.day] = s.value; else delete c.week[s.dataset.day];
+  saveCustom(c);
+});
+$('eUse').onclick = () => {
+  if (cfg.plan === 'custom') { goHome(); return; }
+  if (usePlan('custom')) goHome();
+};
+
+function renderWEdit(){
+  const c = getCustom(), w = c.workouts[editW];
+  if (!w) { back(); return; }
+  $('wBody').innerHTML = `<h2>Treino ${esc(w.short)}</h2>
+    <div class="sec">Nome</div>
+    <input class="txt" id="wName" value="${esc(w.name)}" placeholder="ex.: Peito, ombro e tríceps" autocomplete="off">
+    <div class="sec">Exercícios${w.ex.length ? ` · ≈ ${estMin(w.ex)} min` : ''}</div>
+    ${w.ex.map((d, i) => `<div class="erow">
+      <div class="et"><span class="ic">${d.ic || '💪'}</span><b>${esc(d.n)}</b>
+        <span class="eb"><button data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Subir">↑</button><button data-down="${i}" ${i === w.ex.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button><button data-del="${i}" aria-label="Remover">✕</button></span></div>
+      <div class="ec">
+        <label>Séries<span class="step"><button data-sm="${i}">−</button><b>${d.s}</b><button data-sp="${i}">+</button></span></label>
+        ${d.time ? `<label>Tempo (s)<input type="number" inputmode="numeric" min="5" step="5" data-time="${i}" value="${d.time}"></label>`
+                 : `<label>${d.hold ? 'Meta' : 'Reps'}<input data-t="${i}" value="${esc(d.t)}" autocomplete="off"></label>`}
+        <label>Descanso<select data-rest="${i}">${(RESTS.includes(d.rest) ? RESTS : RESTS.concat([d.rest]).sort((a, b) => a - b)).map(r => `<option value="${r}" ${d.rest === r ? 'selected' : ''}>${r ? r + ' s' : 'sem'}</option>`).join('')}</select></label>
+      </div></div>`).join('') || '<p class="mut">Nenhum exercício ainda.</p>'}
+    <button class="primary wide" id="addEx">+ Adicionar exercício</button>
+    <button class="danger wide" id="delW">Excluir treino ${esc(w.short)}</button>`;
+}
+function editWorkout(fn){ const c = getCustom(), w = c.workouts[editW]; if (!w) return; fn(w, c); saveCustom(c); }
+$('wBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ds = b.dataset;
+  if ('up' in ds) editWorkout(w => { const i = +ds.up; [w.ex[i-1], w.ex[i]] = [w.ex[i], w.ex[i-1]]; });
+  else if ('down' in ds) editWorkout(w => { const i = +ds.down; [w.ex[i+1], w.ex[i]] = [w.ex[i], w.ex[i+1]]; });
+  else if ('del' in ds) editWorkout(w => { const d = w.ex.splice(+ds.del, 1)[0]; toast('Removido: ' + d.n); });
+  else if ('sm' in ds) editWorkout(w => { const d = w.ex[+ds.sm]; d.s = Math.max(1, d.s - 1); });
+  else if ('sp' in ds) editWorkout(w => { const d = w.ex[+ds.sp]; d.s = Math.min(20, d.s + 1); });
+  else if (b.id === 'addEx') { go('lib'); return; }
+  else if (b.id === 'delW') {
+    const c = getCustom(), w = c.workouts[editW];
+    if (!confirm(`Excluir o treino ${w.short}${w.name ? ' (' + w.name + ')' : ''}?`)) return;
+    delete c.workouts[editW]; Object.keys(c.week).forEach(k => { if (c.week[k] === editW) delete c.week[k]; });
+    saveCustom(c); back(); return;
+  } else return;
+  renderWEdit();
+});
+$('wBody').addEventListener('input', e => { if (e.target.id === 'wName') editWorkout(w => { w.name = e.target.value.trim(); }); });
+$('wBody').addEventListener('change', e => {
+  const t = e.target, ds = t.dataset;
+  if ('time' in ds) editWorkout(w => { const d = w.ex[+ds.time], v = Math.max(5, Math.min(3600, Math.round(+t.value || d.time))); d.time = v; d.t = fmtDur(v); });
+  else if ('t' in ds) editWorkout(w => { w.ex[+ds.t].t = t.value.trim() || '10–12'; });
+  else if ('rest' in ds) editWorkout(w => { w.ex[+ds.rest].rest = +t.value; });
+  else return;
+  renderWEdit();
+});
+
+/* ===================== BIBLIOTECA (ADICIONAR) ===================== */
+function renderLibList(){
+  const q = norm($('libQ').value.trim()), groups = [];
+  LIB.forEach(x => { if (!groups.includes(x.g)) groups.push(x.g); });
+  const html = groups.map(g => {
+    const items = LIB.filter(x => x.g === g && (!q || norm(x.n).includes(q)));
+    if (!items.length) return '';
+    return `<div class="sec">${esc(g)}</div>` + items.map(x => `<button class="lrow" data-add="${x.id}"><span class="ic">${x.ic}</span><span class="info"><b>${esc(x.n)}</b><br><span class="mut" style="font-size:13px">${x.s} × ${esc(metaText(x))} · descanso ${x.rest}s</span></span><span class="plus">+</span></button>`).join('');
+  }).join('');
+  $('lBody').innerHTML = (html || `<p class="mut">Nada encontrado.</p>`) + `<button class="ghost wide" id="libCustom">✏️ Criar exercício com outro nome</button>`;
+}
+function addToWorkout(d){ editWorkout(w => { w.ex.push(d); }); toast('Adicionado: ' + d.n); }
+$('libQ').addEventListener('input', renderLibList);
+$('lBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-add]');
+  if (b) { addToWorkout(E(b.dataset.add)); b.classList.add('added'); b.querySelector('.plus').textContent = '✓'; return; }
+  if (e.target.closest('#libCustom')) {
+    const n = prompt('Nome do exercício:');
+    if (n && n.trim()) addToWorkout({id:'meu_' + Date.now(), g:'Outro', n:n.trim(), s:3, t:'10–12', rest:60, ic:'⭐', tip:''});
+  }
+});
+
 /* ===================== EVENTOS ===================== */
-$('fBack').onclick = closeFocus;
+RENDER.home = renderHome; RENDER.focus = renderFocus; RENDER.hist = renderHist; RENDER.plans = renderPlans;
+RENDER.editor = renderEditor; RENDER.wedit = renderWEdit; RENDER.lib = () => { $('libQ').value = ''; renderLibList(); };
+$('btnPlan').onclick = () => go('plans');
+$('btnHist').onclick = () => go('hist');
+$('btnFinish').onclick = finishWorkout;
+$('fBack').onclick = back;
 $('fSkipEx').onclick = () => {
   if (ses.phase === 'run' && ses.runEx === cur) { alert('Encerre a série em andamento primeiro.'); return; }
   if (!confirm('Encerrar este exercício com as séries feitas até agora?')) return;
   ses.ex[cur].closed = true; save(LS_SES, ses); renderFocus();
 };
-$('btnFinish').onclick = finishWorkout;
-$('btnHist').onclick = showHistory;
-$('rClose').onclick = () => { $('report').style.display = 'none'; $('home').style.display = 'block'; renderHome(); };
 $('rCopy').onclick = () => {
   if (!shownReport) return; const t = reportText(shownReport);
   if (window.Android && Android.copy) { Android.copy(t); return; }
@@ -609,22 +1143,22 @@ $('rCopy').onclick = () => {
 $('rShare').onclick = () => {
   if (!shownReport) return; const t = reportText(shownReport);
   if (window.Android && Android.share) Android.share(t);
-  else if (navigator.share) navigator.share({ text: t });
+  else if (navigator.share) navigator.share({ text: t }).catch(() => {});
   else navigator.clipboard && navigator.clipboard.writeText(t).then(() => alert('Relatório copiado.'));
 };
-// voltar do Android (chamado pela Activity)
+// botão voltar do Android (chamado pela Activity)
 window.onAndroidBack = function(){
-  if ($('report').style.display === 'flex') { $('rClose').onclick(); return true; }
-  if ($('focus').style.display === 'flex') { if (ses && ses.phase === 'run') return true; closeFocus(); return true; }
+  if (topScreen() === 'focus' && ses && ses.phase === 'run') return true;
+  if (stack.length > 1) { back(); return true; }
   return false;
 };
 
 /* ===================== INÍCIO ===================== */
 renderHome(); startTick();
-if (ses && ses.activeEx != null) openFocus(ses.activeEx);   // reabre o exercício se o app foi fechado no meio
+if (ses && ses.activeEx != null && curSession() && ses.defs[ses.activeEx]) { cur = ses.activeEx; go('focus'); }   // reabre o exercício se o app foi fechado no meio
 
 /* ===================== VERSÃO WEB / IPHONE ===================== */
-// No Android o app abre de file:// (dentro do APK); na versão web, de https:// (GitHub Pages).
+// No Android o app abre de file:// (dentro do APK); na versão web, de https://.
 if (location.protocol.startsWith('http')) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // funciona sem internet
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});  // protege o histórico

@@ -2,6 +2,9 @@ plugins {
     id 'com.android.application'
 }
 
+// Número do build do GitHub: cada APK novo tem versão maior e instala por cima do anterior.
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
 android {
     namespace 'com.pvitu.treino'
     compileSdk 34
@@ -10,8 +13,8 @@ android {
         applicationId 'com.pvitu.treino'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
     }
 
     // Chave fixa: todo APK gerado pelo GitHub sai com a mesma assinatura,
