@@ -336,14 +336,13 @@ const LIB = [
   {id:'elev_front', g:'Ombro', n:'Elevação frontal com halteres', s:3, t:'10–12', rest:60, ic:'💪', tip:'Suba até a linha dos olhos, sem balançar o tronco.'},
   {id:'cruc_inv', g:'Ombro', n:'Crucifixo inverso curvado', s:3, t:'12–15', rest:60, ic:'💪', tip:'Tronco inclinado, carga leve, aperte as escápulas (ombro posterior).'},
   {id:'remada_alta', g:'Ombro', n:'Remada alta com barra', s:3, t:'10–12', rest:60, ic:'🏋️', tip:'Puxe a barra até a altura do peito, cotovelos acima das mãos.'},
-  {id:'encolh', g:'Ombro', n:'Encolhimento com halteres', s:3, t:'12–15', rest:60, ic:'💪', tip:'Suba os ombros em direção às orelhas e segure 1 s.'},
   {id:'pike', g:'Ombro', n:'Flexão pike', s:3, t:'8–12', rest:60, ic:'🤸', bw:true, tip:'Quadril alto, desça a cabeça entre as mãos.'},
 
   {id:'flexao', g:'Peito', n:'Flexão de chão', s:3, t:'Máx.', rest:75, ic:'💪', bw:true, tip:'Corpo reto, desça até o peito quase tocar o chão.'},
   {id:'flexao_fech', g:'Peito', n:'Flexão fechada', s:3, t:'Até a falha −2', rest:90, ic:'💪', bw:true, tip:'Mãos próximas, cotovelos rentes ao corpo.'},
   {id:'flexao_pes', g:'Peito', n:'Flexão com pés elevados', s:3, t:'8–12', rest:75, ic:'💪', bw:true, tip:'Pés na cadeira, corpo reto do calcanhar à cabeça.'},
   {id:'flexao_incl', g:'Peito', n:'Flexão inclinada (mãos na cadeira)', s:3, t:'12–15', rest:60, ic:'💪', bw:true, tip:'Mais leve: boa para aprender ou para terminar o treino.'},
-  {id:'supino_chao', g:'Peito', n:'Supino com halteres no chão', s:4, t:'8–12', rest:90, ic:'🏋️', tip:'Cotovelos a 45°, encoste o braço no chão e suba.'},
+  {id:'supino_chao', g:'Peito', n:'Supino reto com halteres no chão', s:4, t:'8–12', rest:90, ic:'🏋️', tip:'Deitado no chão, cotovelos a 45°: encoste o braço no chão por 1 s e suba.'},
   {id:'cruc_chao', g:'Peito', n:'Crucifixo com halteres no chão', s:3, t:'12–15', rest:60, ic:'💪', tip:'Braços levemente dobrados, abra até o cotovelo tocar o chão.'},
   {id:'pullover', g:'Peito', n:'Pullover com halter', s:3, t:'10–12', rest:60, ic:'💪', tip:'Deitado, leve o halter para trás da cabeça com os braços quase estendidos.'},
 
@@ -354,6 +353,7 @@ const LIB = [
   {id:'remada_barra', g:'Costas', n:'Remada curvada com barra', s:4, t:'8–12', rest:90, ic:'🏋️', tip:'Tronco inclinado, costas retas, puxe a barra até o umbigo.'},
   {id:'remada_halt', g:'Costas', n:'Remada curvada com halteres', s:3, t:'10–12', rest:75, ic:'🏋️', tip:'Costas retas, cotovelos rentes ao corpo.'},
   {id:'superman', g:'Costas', n:'Superman (lombar)', s:3, t:'12–15', rest:45, ic:'🦸', bw:true, tip:'De bruços, eleve braços e pernas e segure 1 s.'},
+  {id:'encolh', g:'Costas', n:'Encolhimento com halteres', s:3, t:'12–15', rest:60, ic:'💪', tip:'Trapézio: suba os ombros em direção às orelhas e segure 1 s. Se os halteres ficarem leves, faça com a barra.'},
 
   {id:'rosca_barra', g:'Bíceps', n:'Rosca direta com barra', s:3, t:'8–12', rest:60, ic:'💪', tip:'Cotovelos colados ao corpo, sem balançar o tronco.'},
   {id:'rosca_alt', g:'Bíceps', n:'Rosca alternada com halteres', s:3, t:'10–12 cada braço', rest:60, ic:'💪', tip:'Gire o punho durante a subida.'},
@@ -423,7 +423,7 @@ const CARDIO = {short:'Corda', name:'Cardio com corda + core', cardio:true, note
 const PLANS = {
   planilha: {
     id:'planilha', name:'Treino ABC (planilha)',
-    about:'A sua planilha em ABCAB: A e B duas vezes na semana e C uma vez.',
+    about:'A sua planilha em ABCAB (A e B duas vezes na semana, C uma vez), com supino reto no A e encolhimento no B.',
     notes:[
       'Progressão: comece com a carga em que você faz o mínimo da faixa de reps. Quando fizer o máximo em todas as séries, aumente a carga (anilhas de 5 kg nos halteres).',
       'Na barra fixa e nas flexões, aumente as repetições.',
@@ -433,8 +433,8 @@ const PLANS = {
     ],
     week:{seg:'A', ter:'B', qua:'C', qui:'A', sex:'B'},
     workouts:{
-      A:{short:'A', name:'Ombro + Tríceps', note:'Dia mais pesado', ex:[E('aq_ombro'), E('desenv_barra'), E('elev_lat'), E('flexao_fech'), E('testa'), E('ext_cabeca'), E('punho')]},
-      B:{short:'B', name:'Costas + Bíceps + Antebraço', ex:[E('barra'), E('remada_uni'), E('cruc_inv'), E('rosca_inv'), E('rosca_martelo'), E('dead_hang'), E('punho_inv')]},
+      A:{short:'A', name:'Ombro + Peito + Tríceps', note:'Dia mais pesado', ex:[E('aq_ombro'), E('desenv_barra'), E('supino_chao', {s:3}), E('elev_lat'), E('flexao_fech'), E('testa'), E('ext_cabeca'), E('punho')]},
+      B:{short:'B', name:'Costas + Bíceps + Antebraço', ex:[E('barra'), E('remada_uni'), E('encolh'), E('cruc_inv'), E('rosca_inv'), E('rosca_martelo'), E('dead_hang'), E('punho_inv')]},
       C:{short:'C', name:'Pernas + Ombro + Tríceps + Core', ex:[E('aq_ombro'), E('terra'), E('bulgaro'), E('arnold'), E('elev_lat_uni'), E('mergulho'), E('fazendeiro'), E('elev_pernas')]}
     }
   },
